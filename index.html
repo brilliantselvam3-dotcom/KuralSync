@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KuralSync - AI Multilingual Voice Business Assistant</title>
+  <meta name="description" content="AI-Powered Multilingual Voice-First Business Assistant for Indian shop owners, kirana stores, and street vendors.">
+  <meta name="theme-color" content="#050B18">
+  
+  <!-- New KuralSync Brand Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Modern & Regional Font Support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ================= AUTHENTICATION & ONBOARDING SYSTEM ================= -->
+<div class="auth-wrapper" id="authWrapper" style="display:none;">
+  <div class="auth-ambient-glow"></div>
+
+  <!-- Auth Topbar -->
+  <header class="auth-header">
+    <div class="auth-brand">
+      <div class="brand-logo-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="40" height="40" fill="none">
+          <defs>
+            <linearGradient id="ks-grad-auth" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00F2FE" />
+              <stop offset="50%" stop-color="#00B4D8" />
+              <stop offset="100%" stop-color="#06D6A0" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="#0B132B" />
+          <path d="M18 14 V 34 M18 24 L 28 14 M18 24 L 28 34" stroke="url(#ks-grad-auth)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <div class="auth-brand-title">Kural<span class="sync-gradient">Sync</span></div>
+        <div class="auth-brand-tagline" data-i18n="tagline">Your Voice. Your Language. Your Business.</div>
+      </div>
+    </div>
+
+    <!-- Language Selector for Auth Pages -->
+    <div class="auth-lang-picker">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <select id="authLanguageSelect" class="auth-lang-select">
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="en">English (English)</option>
+        <option value="hi">हिंदी (Hindi)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="auth-content">
+    <!-- 1. LOGIN CARD -->
+    <div class="auth-card" id="authLoginCard">
+      <div class="auth-card-header">
+        <h2 class="auth-card-title" data-i18n="auth.loginTitle">வணிகக் கணக்கில் உள்நுழையவும்</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.loginSubtitle">உங்கள் குரல் வணிகக் கணக்கைத் திறந்து அன்றாட விற்பனையைத் தொடருங்கள்</p>
+      </div>
+
+      <div class="auth-alert error" id="loginAlertBox" style="display:none;"></div>
+
+      <form id="formLogin" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.identifierLabel">மின்னஞ்சல் அல்லது கைபேசி எண்</label>
+          <input type="text" class="form-input" id="loginIdentifier" required placeholder="demo@kuralsync.in அல்லது 9840123456" autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label class="form-label" data-i18n="auth.passwordLabel">கடவுச்சொல்</label>
+            <a href="javascript:void(0)" class="auth-link-small" id="linkForgotPassword" data-i18n="auth.forgotPassword">கடவுச்சொல் மறந்துவிட்டதா?</a>
+          </div>
+          <div class="input-password-wrap">
+            <input type="password" class="form-input" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="btn-toggle-password" data-target="loginPassword" title="Show/Hide Password">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-options-row">
+          <label class="custom-checkbox-wrap">
+            <input type="checkbox" id="loginRememberMe" checked>
+            <span class="custom-checkbox-box"></span>
+            <span class="checkbox-text" data-i18n="auth.rememberMe">என்னை நினைவில் கொள்</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-auth-primary" id="btnLoginSubmit" data-i18n="auth.loginBtn">
+          உள்நுழைய (Sign In)
+        </button>
+
+        <div class="auth-switch-footer">
+          <span data-i18n="auth.noAccount">புதியவரா?</span>
+          <a href="javascript:void(0)" class="auth-switch-link" id="linkGoToSignup" data-i18n="auth.createAccountLink">இலவச கணக்கு தொடங்க</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- 2. SIGNUP CARD -->
+    <div class="auth-card" id="authSignupCard" style="display:none;">
+      <div class="auth-card-header">
+        <h2 class="auth-card-title" data-i18n="auth.signupTitle">புதிய கணக்கு தொடங்கவும்</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.signupSubtitle">எளிய குரல் வழி வணிக மேலாண்மைக்கு உடனே இணையுங்கள்</p>
+      </div>
+
+      <div class="auth-alert error" id="signupAlertBox" style="display:none;"></div>
+
+      <form id="formSignup" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.fullNameLabel">முழு பெயர் *</label>
+          <input type="text" class="form-input" id="signupName" required placeholder="எ.கா: ரமேஷ் கண்ணன்">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.mobileLabel">கைபேசி எண் *</label>
+            <input type="tel" class="form-input" id="signupMobile" required maxlength="10" placeholder="98XXXXXXXX">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.emailLabel">மின்னஞ்சல் முகவரி *</label>
+            <input type="email" class="form-input" id="signupEmail" required placeholder="name@store.com">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.passwordLabel">கடவுச்சொல் *</label>
+            <div class="input-password-wrap">
+              <input type="password" class="form-input" id="signupPassword" required minlength="6" placeholder="குறைந்தது 6 எழுத்து">
+              <button type="button" class="btn-toggle-password" data-target="signupPassword">
+                <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.confirmPasswordLabel">கடவுச்சொல்லை உறுதிப்படுத்துக *</label>
+            <div class="input-password-wrap">
+              <input type="password" class="form-input" id="signupConfirmPassword" required minlength="6" placeholder="மீண்டும் உள்ளிடவும்">
+              <button type="button" class="btn-toggle-password" data-target="signupConfirmPassword">
+                <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+          </div>
+        </div>
+
+        <div class="auth-options-row">
+          <label class="custom-checkbox-wrap">
+            <input type="checkbox" id="signupAgreeTerms" required checked>
+            <span class="custom-checkbox-box"></span>
+            <span class="checkbox-text" data-i18n="auth.termsConsent">சேவை விதிமுறைகள் மற்றும் தனியுரிமைக் கொள்கையை ஏற்கிறேன்</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-auth-primary" id="btnSignupSubmit" data-i18n="auth.signupBtn">
+          கணக்கு தொடங்க (Continue to OTP)
+        </button>
+
+        <div class="auth-switch-footer">
+          <span data-i18n="auth.hasAccount">ஏற்கனவே கணக்கு உள்ளதா?</span>
+          <a href="javascript:void(0)" class="auth-switch-link" id="linkGoToLogin" data-i18n="auth.signInLink">உள்நுழைக</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- 3. OTP VERIFICATION CARD -->
+    <div class="auth-card" id="authOtpCard" style="display:none;">
+      <div class="auth-card-header">
+        <div class="auth-icon-badge">📱</div>
+        <h2 class="auth-card-title" data-i18n="auth.otpTitle">கைபேசி சரிபார்ப்பு (OTP)</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.otpSubtitle">சரிபார்ப்பிற்காக அனுப்பப்பட்ட 4 இலக்க OTP குறியீட்டை உள்ளிடவும்</p>
+      </div>
+
+      <div class="demo-otp-banner">
+        <span>🔐 SMS சரிபார்ப்புக் குறியீடு (OTP): <strong id="authGeneratedOtpDisplay">4826</strong></span>
+      </div>
+
+      <div class="auth-alert error" id="otpAlertBox" style="display:none;"></div>
+
+      <form id="formOtp" class="auth-form">
+        <div class="otp-input-container">
+          <input type="text" class="otp-field" id="otpDigit1" maxlength="1" autofocus autocomplete="off">
+          <input type="text" class="otp-field" id="otpDigit2" maxlength="1" autocomplete="off">
+          <input type="text" class="otp-field" id="otpDigit3" maxlength="1" autocomplete="off">
+          <input type="text" class="otp-field" id="otpDigit4" maxlength="1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn-auth-primary" id="btnVerifyOtpSubmit" data-i18n="auth.verifyOtpBtn">
+          சரிபார்த்து தொடரவும்
+        </button>
+
+        <div class="auth-switch-footer" style="justify-content:space-between; margin-top:14px;">
+          <a href="javascript:void(0)" class="auth-switch-link" id="btnBackToSignup">← மாற்றுக</a>
+          <button type="button" class="btn-text-link" id="btnResendOtp" data-i18n="auth.resendOtp">மீண்டும் OTP அனுப்பு</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 4. FORGOT PASSWORD CARD -->
+    <div class="auth-card" id="authForgotCard" style="display:none;">
+      <div class="auth-card-header">
+        <h2 class="auth-card-title" data-i18n="auth.recoveryTitle">கடவுச்சொல் மீட்டெடுப்பு</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.recoverySubtitle">பதிவுசெய்த மின்னஞ்சல் அல்லது மொபைல் எண்ணை உள்ளிடவும்</p>
+      </div>
+
+      <div class="auth-alert error" id="forgotAlertBox" style="display:none;"></div>
+      <div class="demo-otp-banner" id="recoveryOtpBanner" style="display:none;">
+        <span>🔐 மீட்புக் குறியீடு: <strong id="recoveryOtpDisplay"></strong></span>
+      </div>
+
+      <form id="formForgotStep1" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.identifierLabel">மின்னஞ்சல் அல்லது கைபேசி எண்</label>
+          <input type="text" class="form-input" id="forgotIdentifier" required placeholder="demo@kuralsync.in">
+        </div>
+        <button type="submit" class="btn-auth-primary" data-i18n="auth.sendRecoveryOtpBtn">
+          மீட்புக் குறியீடு அனுப்பு
+        </button>
+      </form>
+
+      <form id="formForgotStep2" class="auth-form" style="display:none; margin-top:14px;">
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.otpPlaceholder">4 இலக்க மீட்பு OTP</label>
+          <input type="text" class="form-input" id="forgotEnteredOtp" required maxlength="4" placeholder="1234">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.newPasswordLabel">புதிய கடவுச்சொல்</label>
+          <input type="password" class="form-input" id="forgotNewPassword" required minlength="6" placeholder="குறைந்தது 6 எழுத்து">
+        </div>
+        <button type="submit" class="btn-auth-primary" data-i18n="auth.resetPasswordBtn">
+          கடவுச்சொல்லை மாற்றுக
+        </button>
+      </form>
+
+      <div class="auth-switch-footer">
+        <a href="javascript:void(0)" class="auth-switch-link" id="linkBackToLoginFromForgot">← உள்நுழைவுக்குத் திரும்பு</a>
+      </div>
+    </div>
+
+    <!-- 5. BUSINESS ONBOARDING WIZARD -->
+    <div class="auth-card onboarding-card" id="authOnboardingCard" style="display:none;">
+      <div class="auth-card-header">
+        <div class="auth-icon-badge">🏪</div>
+        <h2 class="auth-card-title" data-i18n="auth.onboardingTitle">வணிக விவரங்களை அமைப்போம்</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.onboardingSubtitle">உங்கள் கடையின் சில முக்கிய விவரங்களை நிரப்பி குரல் வழியே தொடங்குங்கள்</p>
+      </div>
+
+      <div class="auth-alert error" id="onboardingAlertBox" style="display:none;"></div>
+
+      <form id="formOnboarding" class="auth-form">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.shopNameLabel">கடை / வணிகப் பெயர் *</label>
+            <input type="text" class="form-input" id="onboardShopName" required placeholder="ஸ்ரீ முருகன் மளிகை கடை">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.categoryLabel">வணிக வகை *</label>
+            <select class="form-select" id="onboardBusinessType">
+              <option value="kirana">மளிகை & நுகர்பொருள் (Kirana & Provisions)</option>
+              <option value="tea_bakery">டீ கடை & பேக்கரி (Tea Stall & Bakery)</option>
+              <option value="textiles">ஜவுளி & ஆடை (Textiles & Garments)</option>
+              <option value="vegetables">காய்கறி & பழங்கள் (Fruits & Vegetables)</option>
+              <option value="hardware">ஹார்டுவேர் & எலெக்ட்ரிக்கல் (Hardware)</option>
+              <option value="restaurant">உணவகம் & சிற்றுண்டி (Restaurant)</option>
+              <option value="general">பொது வணிகக் கடை (General Store)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.ownerNameLabel">உரிமையாளர் பெயர் *</label>
+            <input type="text" class="form-input" id="onboardOwnerName" required placeholder="ரமேஷ் செல்வம்">
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.locationLabel">நகரம் / பகுதி *</label>
+            <input type="text" class="form-input" id="onboardCity" required placeholder="சென்னை / மதுரை / கோவை">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.languageLabel">விருப்பமான வட்டார மொழி *</label>
+            <select class="form-select" id="onboardLanguage">
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="en">English (English)</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+              <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" data-i18n="auth.currencyLabel">நாணயம்</label>
+            <input type="text" class="form-input" value="இந்திய ரூபாய் (₹ INR)" disabled style="background:var(--navy-900); color:var(--teal-400); font-weight:700;">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-auth-primary" id="btnOnboardSubmit" data-i18n="auth.launchBtn">
+          தொழில் தளத்தைத் தொடங்கவும் 🚀
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="app-container" id="appContainer">
+  <!-- Desktop Left Sidebar -->
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-header">
+      <!-- New KuralSync Brand Logo -->
+      <div class="brand-logo-wrap">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" fill="none">
+          <defs>
+            <linearGradient id="ks-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00F2FE" />
+              <stop offset="50%" stop-color="#00B4D8" />
+              <stop offset="100%" stop-color="#06D6A0" />
+            </linearGradient>
+            <filter id="ks-glow-side" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2" result="blur" />
+              <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="#0B132B" />
+          <rect x="0.5" y="0.5" width="47" height="47" rx="13.5" stroke="url(#ks-grad-1)" stroke-opacity="0.3" />
+          <path d="M12 16 C 8 20, 8 28, 12 32" stroke="url(#ks-grad-1)" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+          <path d="M36 16 C 40 20, 40 28, 36 32" stroke="url(#ks-grad-1)" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+          <path d="M18 14 V 34" stroke="url(#ks-grad-1)" stroke-width="3" stroke-linecap="round" />
+          <path d="M18 24 L 28 14" stroke="url(#ks-grad-1)" stroke-width="3" stroke-linecap="round" />
+          <path d="M22 20 L 30 34" stroke="url(#ks-grad-1)" stroke-width="3" stroke-linecap="round" />
+          <circle cx="28" cy="14" r="3" fill="#00F2FE" filter="url(#ks-glow-side)" />
+          <circle cx="30" cy="34" r="3" fill="#06D6A0" filter="url(#ks-glow-side)" />
+          <circle cx="18" cy="24" r="2.5" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      <div class="brand-text">
+        <h1 id="sidebarAppTitle">Kural<span class="sync-gradient">Sync</span></h1>
+        <span class="brand-tagline" id="sidebarTagline">AI Voice Business Companion</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span data-i18n="nav.dashboard">முகப்பு</span>
+      </button>
+      <button class="nav-item" data-view="sales">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span data-i18n="nav.sales">விற்பனை</span>
+      </button>
+      <button class="nav-item" data-view="expenses">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span data-i18n="nav.expenses">செலவுகள்</span>
+      </button>
+      <button class="nav-item" data-view="customers">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span data-i18n="nav.customers">வாடிக்கையாளர்கள் & கடன்</span>
+      </button>
+
+      <!-- Advanced Features Navigation Links -->
+      <button class="nav-item" data-view="scanner">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect width="10" height="8" x="7" y="8" rx="1"/><line x1="7" x2="17" y1="12" y2="12"/></svg>
+        <span data-i18n="nav.scanner">பில் ஸ்கேனர் (OCR)</span>
+      </button>
+
+      <button class="nav-item" data-view="closing">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><path d="m9 16 2 2 4-4"/></svg>
+        <span data-i18n="nav.closing">கணக்கு முடிவு (Closing)</span>
+      </button>
+
+      <button class="nav-item" data-view="coach">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="M2 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="M12 22v-4"/><path d="m19.07 19.07-2.83-2.83"/><path d="M22 12h-4"/><path d="m19.07 4.93-2.83 2.83"/><circle cx="12" cy="12" r="4"/></svg>
+        <span data-i18n="nav.coach">AI வணிக ஆலோசகர்</span>
+      </button>
+
+      <button class="nav-item" data-view="alerts" style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+          <span data-i18n="nav.alerts">பாதுகாப்பு எச்சரிக்கைகள்</span>
+        </div>
+        <span class="badge" id="sidebarAlertsBadge" style="background:var(--coral-500); color:#FFFFFF; font-size:0.7rem; padding:2px 7px;">2</span>
+      </button>
+      <button class="nav-item" data-view="reports">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span data-i18n="nav.reports">அறிக்கைகள்</span>
+      </button>
+      <button class="nav-item" data-view="voiceHistory">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+        <span data-i18n="nav.voiceHistory">குரல் வரலாறு</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span data-i18n="nav.settings">அமைப்புகள்</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="shop-badge">
+        <div class="shop-avatar" id="sidebarShopAvatar">SM</div>
+        <div class="shop-meta">
+          <div class="shop-title" id="sidebarShopName">Sri Murugan Provisions</div>
+          <div class="shop-owner" id="sidebarOwnerName">Selvam & Bros</div>
+        </div>
+      </div>
+      <button class="sidebar-logout-btn" id="sidebarLogoutBtn" title="Logout">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        <span data-i18n="auth.logoutBtn">வெளியேறு</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="app-main">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <h2 class="page-title" id="pageTitle" data-i18n="nav.dashboard">முகப்பு</h2>
+      </div>
+
+      <div class="header-actions">
+        <!-- Language Switcher Pill -->
+        <button class="lang-selector-pill" id="openLangModalBtn" title="Change Language">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          <span id="activeLangLabel">தமிழ்</span>
+          <span class="lang-badge" id="activeLangBadge">TA</span>
+        </button>
+
+        <!-- Quick Voice Trigger Button -->
+        <button class="header-mic-btn" id="headerVoiceBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span data-i18n="voice.tapToSpeak">பேச தொடங்குங்கள்</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ================= SECTION 1: DASHBOARD ================= -->
+      <section class="view-section active" id="view-dashboard">
+        <!-- Unusual Alerts Warning Strip (Shown when anomalies detected) -->
+        <div class="alerts-banner-strip" id="dashAlertsBanner" style="display:none;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:36px; height:36px; border-radius:50%; background:var(--coral-100); color:var(--coral-500); display:flex; align-items:center; justify-content:center; font-weight:900;">⚠️</div>
+            <div>
+              <div style="font-weight:800; font-size:0.95rem; color:var(--navy-900);" id="dashAlertTitle">கவனிக்கவும்: 2 அசாதாரண பரிவர்த்தனைகள் கண்டறியப்பட்டுள்ளன</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);" id="dashAlertSubtitle">சாத்தியமான இரட்டை பதிவு அல்லது அதிகப்படியான செலவு சரிபார்க்கப்பட வேண்டும்</div>
+            </div>
+          </div>
+          <button class="action-btn secondary" id="dashViewAlertsBtn" style="font-size:0.82rem; font-weight:800; padding:6px 14px;">
+            சரிபார்க்கவும் (Review) →
+          </button>
+        </div>
+
+        <!-- Hero Voice Card -->
+        <div class="voice-hero-card">
+          <div class="voice-hero-content">
+            <!-- Animated Equalizer Badge -->
+            <div class="hero-tag">
+              <div class="equalizer-bars">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span>AI Multilingual Voice Assistant</span>
+            </div>
+            <h2 id="heroVoiceHeading">உங்கள் குரலில் வணிகத்தை நிர்வகியுங்கள்</h2>
+            <p id="heroVoiceSubheading">கடினமான படிவங்கள் தேவையில்லை. நீங்கள் பேசினாலே போதும், AI உடனடியாக விற்பனை, செலவு மற்றும் வாடிக்கையாளர் கடன்களைப் பதிவு செய்யும்.</p>
+            
+            <!-- Quick Interactive Voice Prompts (Click to test instantly!) -->
+            <div class="voice-sample-chips" id="heroVoiceSampleChips">
+              <!-- Dynamically populated per language -->
+            </div>
+          </div>
+
+          <!-- Hero Central Mic Button -->
+          <div class="hero-mic-wrapper">
+            <button class="big-mic-button" id="heroMicBtn" aria-label="Start Voice Recording">
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring-outer"></div>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" x2="12" y1="19" y2="22"></line>
+              </svg>
+            </button>
+            <span class="mic-hint-text" data-i18n="voice.tapToSpeak">பேச தொடங்குங்கள்</span>
+          </div>
+        </div>
+
+        <!-- 4 Metric Cards -->
+        <div class="metrics-grid">
+          <!-- Today's Sales -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title" data-i18n="metrics.todaySales">இன்றைய விற்பனை</span>
+              <div class="metric-icon-wrap teal">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="dashTodaySales">₹0</div>
+            <div class="metric-footer" id="dashSalesCount">0 விற்பனைகள் இன்று</div>
+          </div>
+
+          <!-- Today's Expenses -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title" data-i18n="metrics.todayExpenses">இன்றைய செலவு</span>
+              <div class="metric-icon-wrap coral">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="dashTodayExpenses">₹0</div>
+            <div class="metric-footer" id="dashExpensesCount">0 செலவுகள் இன்று</div>
+          </div>
+
+          <!-- Estimated Profit -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title" data-i18n="metrics.estimatedProfit">மதிப்பிடப்பட்ட லாபம்</span>
+              <div class="metric-icon-wrap cyan">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="dashEstimatedProfit">₹0</div>
+            <div class="metric-footer" id="dashProfitMargin">விற்பனை - செலவுகள்</div>
+          </div>
+
+          <!-- Pending Udhaar -->
+          <div class="metric-card">
+            <div class="metric-header">
+              <span class="metric-title" data-i18n="metrics.pendingUdhaar">வரவேண்டிய கடன் பாக்கி</span>
+              <div class="metric-icon-wrap amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+            </div>
+            <div class="metric-value" id="dashPendingUdhaar">₹0</div>
+            <div class="metric-footer" id="dashUdhaarCustomers">6 வாடிக்கையாளர்கள்</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <!-- 7-Day Trend -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="reports.weekly">வாராந்திர விற்பனை & செலவு</h3>
+                <span class="card-subtitle" data-i18n="reports.salesVsExpense">விற்பனை மற்றும் செலவு போக்கு</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="weeklyTrendCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Payment Distribution -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div>
+                <h3 data-i18n="reports.paymentDistribution">பணம் பெற்ற வழிகள்</h3>
+                <span class="card-subtitle">Cash vs UPI vs Udhaar vs Card</span>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="paymentModeCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Table -->
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h3 data-i18n="sales.title">சமீபத்திய பரிவர்த்தனைகள்</h3>
+              <span class="card-subtitle" data-i18n="sales.subtitle">குரல் மற்றும் நேரடி விற்பனை பதிவுகள்</span>
+            </div>
+            <button class="action-btn primary" id="dashAddSaleBtn">
+              <span data-i18n="sales.addSale">+ புதிய விற்பனை</span>
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="kural-table">
+              <thead>
+                <tr>
+                  <th data-i18n="sales.date">தேதி & நேரம்</th>
+                  <th data-i18n="sales.item">விபரம்</th>
+                  <th data-i18n="sales.paymentMode">முறை</th>
+                  <th data-i18n="sales.amount">தொகை (₹)</th>
+                  <th data-i18n="sales.actions">செயல்</th>
+                </tr>
+              </thead>
+              <tbody id="dashRecentTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 2: SALES ================= -->
+      <section class="view-section" id="view-sales">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="sales.title">விற்பனை பதிவுகள்</h2>
+              <p class="card-subtitle" data-i18n="sales.subtitle">தினசரி விற்பனைகளை எளிதாக பதிவு செய்து கண்காணிக்கவும்</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="action-btn teal" id="salesVoiceAddBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span data-i18n="voice.tapToSpeak">குரலில் பதிவு செய்</span>
+              </button>
+              <button class="action-btn primary" id="openAddSaleModalBtn">
+                <span data-i18n="sales.addSale">+ புதிய விற்பனை</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="toolbar-row" style="margin-top:10px;">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="salesSearchInput" placeholder="பொருள் அல்லது தொகை தேடுக...">
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="action-btn secondary active" data-filter-mode="all" data-i18n="sales.filterAll">அனைத்தும்</button>
+              <button class="action-btn secondary" data-filter-mode="cash">Cash</button>
+              <button class="action-btn secondary" data-filter-mode="upi">UPI</button>
+              <button class="action-btn secondary" data-filter-mode="credit">Udhaar</button>
+            </div>
+          </div>
+
+          <!-- Sales Table -->
+          <div class="table-responsive">
+            <table class="kural-table">
+              <thead>
+                <tr>
+                  <th data-i18n="sales.date">தேதி & நேரம்</th>
+                  <th data-i18n="sales.item">பொருள் / விபரம்</th>
+                  <th>வாடிக்கையாளர்</th>
+                  <th data-i18n="sales.paymentMode">பணம் முறை</th>
+                  <th data-i18n="sales.amount">தொகை (₹)</th>
+                  <th data-i18n="sales.actions">செயல்கள்</th>
+                </tr>
+              </thead>
+              <tbody id="salesTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 3: EXPENSES ================= -->
+      <section class="view-section" id="view-expenses">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="expenses.title">செலவு மேலாண்மை</h2>
+              <p class="card-subtitle" data-i18n="expenses.subtitle">கடை மற்றும் வணிக செலவுகளை எளிதாக கண்காணிக்கவும்</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="action-btn teal" id="expensesVoiceAddBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span data-i18n="voice.tapToSpeak">குரலில் சொல்</span>
+              </button>
+              <button class="action-btn primary" id="openAddExpenseModalBtn">
+                <span data-i18n="expenses.addExpense">+ புதிய செலவு</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Expense Category Chart & Table Grid -->
+          <div class="charts-grid" style="margin-top:20px;">
+            <div class="table-responsive">
+              <table class="kural-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="sales.date">தேதி & நேரம்</th>
+                    <th data-i18n="expenses.category">வகை</th>
+                    <th data-i18n="expenses.notes">குறிப்பு / விபரம்</th>
+                    <th data-i18n="expenses.amount">தொகை (₹)</th>
+                    <th data-i18n="sales.actions">செயல்</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Expense Donut -->
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="reports.categoryShare">செலவு வகைகள்</h3>
+                  <span class="card-subtitle">பகிர்வு</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="expenseCategoryCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 4: CUSTOMERS & UDHAAR ================= -->
+      <section class="view-section" id="view-customers">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="customers.title">வாடிக்கையாளர்கள் & கடன் புத்தகம் (Udhaar Khata)</h2>
+              <p class="card-subtitle" data-i18n="customers.subtitle">வாடிக்கையாளர் கடன் பாக்கி மற்றும் வரவு கணக்குகளை நிர்வகியுங்கள்</p>
+            </div>
+            <button class="action-btn primary" id="openAddCustomerModalBtn">
+              <span data-i18n="customers.addCustomer">+ புதிய வாடிக்கையாளர்</span>
+            </button>
+          </div>
+
+          <div class="toolbar-row">
+            <div class="search-input-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="customerSearchInput" placeholder="வாடிக்கையாளர் பெயர் தேடுக...">
+            </div>
+            <div style="font-size:0.95rem; font-weight:700; color:var(--text-secondary);">
+              <span data-i18n="metrics.pendingUdhaar">மொத்த பாக்கி:</span> <span id="totalUdhaarHeaderSum" style="color:var(--coral-500); font-weight:900;">₹0</span>
+            </div>
+          </div>
+
+          <!-- Customer Cards Grid -->
+          <div class="customer-grid" id="customersGrid">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: SMART BILL SCANNER (OCR) ================= -->
+      <section class="view-section" id="view-scanner">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="scanner.title">ஸ்மார்ட் பில் ஸ்கேனர் (AI OCR)</h2>
+              <p class="card-subtitle" data-i18n="scanner.subtitle">ரசீது அல்லது பில் புகைப்படத்தை பதிவேற்றி தானாக கணக்கில் சேர்க்கவும்</p>
+            </div>
+          </div>
+
+          <!-- Interactive Sample Invoices for Instant 1-Click Testing -->
+          <div style="margin-top:10px;">
+            <span style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);" data-i18n="scanner.samplePrompt">மாதிரி ரசீதுகள் (கிளிக் செய்து உடனடியாக சோதிக்கலாம்):</span>
+            <div class="sample-receipts-grid" id="sampleReceiptsList">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Upload Dropzone & Canvas Scanner -->
+          <div class="scanner-grid">
+            <div>
+              <div class="upload-dropzone" id="billDropzone">
+                <input type="file" id="billFileInput" accept="image/*" style="display:none;">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--teal-500); margin-bottom:10px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <div style="font-weight:700; font-size:1rem; color:var(--navy-900);" data-i18n="scanner.uploadPrompt">பில் படத்தை பதிவேற்ற கிளிக் செய்யவும்</div>
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">JPG, PNG, WebP அல்லது மொபைல் கேமரா (ரசீதுகள் & பில்கள்)</div>
+              </div>
+
+              <!-- Canvas Scan Visualizer -->
+              <div style="margin-top:16px; background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:16px; text-align:center;">
+                <div style="font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:8px;">AI Receipt Recognition Engine</div>
+                <div style="position:relative; width:100%; max-height:240px; overflow:hidden; border-radius:8px; background:#0B132B;">
+                  <canvas id="scannerCanvas" width="400" height="240" style="width:100%; height:200px; display:block;"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Extracted Invoice Verification Card -->
+            <div>
+              <div class="extracted-bill-card" id="scannedBillDetailsCard">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <span class="badge upi" id="scanStatusBadge">AI Extracted (98% Confidence)</span>
+                  <span style="font-size:0.8rem; color:var(--text-muted);" id="scanDateBadge">Today</span>
+                </div>
+
+                <form id="saveScannedBillForm">
+                  <div class="form-group">
+                    <label class="form-label" data-i18n="scanner.merchant">வணிகர் / சப்ளையர் பெயர்</label>
+                    <input type="text" class="form-input" id="scanMerchantName" value="Aavin Dairy Wholesale Agency" required>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="form-group">
+                      <label class="form-label" data-i18n="scanner.totalAmount">மொத்த தொகை (₹)</label>
+                      <input type="number" step="any" class="form-input" id="scanTotalAmount" value="2500" style="font-weight:800; font-size:1.15rem; color:var(--navy-900);" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" data-i18n="scanner.type">பில் வகை</label>
+                      <select class="form-select" id="scanBillType">
+                        <option value="purchase" data-i18n="scanner.typePurchase">சரக்கு கொள்முதல் (Stock)</option>
+                        <option value="expense" data-i18n="scanner.typeExpense">வணிக செலவு (Expense)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" data-i18n="expenses.category">செலவு வகை</label>
+                    <select class="form-select" id="scanCategory">
+                      <option value="inventory">சரக்கு கொள்முதல் (Stock/Inventory)</option>
+                      <option value="utilities">மின்சாரம் / தண்ணீர் கட்டணம் (Utilities)</option>
+                      <option value="tea_snacks">டீ & சிற்றுண்டி / பால் (Refreshments)</option>
+                      <option value="transport">போக்குவரத்து / ஆட்டோ (Transport)</option>
+                      <option value="maintenance">பராமரிப்பு & பழுது (Maintenance)</option>
+                      <option value="misc">இதர செலவுகள் (Misc)</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" data-i18n="scanner.items">பிரித்தெடுக்கப்பட்ட பொருட்கள் (Items)</label>
+                    <div id="scanLineItemsBox" style="background:#F8FAFC; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:10px; font-size:0.85rem; max-height:120px; overflow-y:auto;">
+                      <!-- Items rendered dynamically -->
+                    </div>
+                  </div>
+
+                  <button type="submit" class="action-btn teal" style="width:100%; justify-content:center; padding:12px; font-weight:800;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="scanner.confirmAndSave">சரிபார்த்து செலவாக பதிவு செய்</span>
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- History of Scanned Receipts Table -->
+          <div style="margin-top:32px;">
+            <h3 style="font-weight:800; margin-bottom:12px;" data-i18n="scanner.billHistory">முந்தைய ஸ்கேன் செய்யப்பட்ட பில்கள்</h3>
+            <div class="table-responsive">
+              <table class="kural-table">
+                <thead>
+                  <tr>
+                    <th>தேதி</th>
+                    <th data-i18n="scanner.merchant">வணிகர் / கடை</th>
+                    <th>வகை</th>
+                    <th>விபரம்</th>
+                    <th data-i18n="scanner.totalAmount">தொகை (₹)</th>
+                    <th>நிலை</th>
+                  </tr>
+                </thead>
+                <tbody id="scannedBillsTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: DAILY CLOSING ASSISTANT ================= -->
+      <section class="view-section" id="view-closing">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="closing.title">தினசரி கணக்கு முடிவு உதவியாளர் (Daily Closing)</h2>
+              <p class="card-subtitle" data-i18n="closing.subtitle">இன்றைய விற்பனை, செலவுகள், ரொக்கம் மற்றும் டிஜிட்டல் வசூலின் முழு சுருக்கம்</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="action-btn secondary" id="btnClosingDownloadSlip">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                <span data-i18n="closing.downloadSlip">சீட்டு பதிவிறக்கு (Print)</span>
+              </button>
+              <button class="action-btn teal" id="btnClosingReadAloud">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span data-i18n="closing.readAloud">குரலில் கேள் (Speak)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Closing Hero Slip -->
+          <div class="closing-summary-hero" id="closingHeroCard">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+              <div>
+                <span class="badge" style="background:rgba(6,214,160,0.2); color:var(--teal-500); margin-bottom:8px;">End of Day Reconciliation</span>
+                <h3 style="font-size:1.6rem; font-weight:900;" id="closingDateText">இன்றைய கணக்கு சுருக்கம்</h3>
+                <div style="font-size:0.85rem; color:#94A3B8; margin-top:2px;" id="closingShopMetaText">Sri Murugan Provisions & Kirana</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.8rem; color:#94A3B8;">நிகர லாபம் (Net Profit)</div>
+                <div style="font-size:2.2rem; font-weight:900; color:var(--teal-500);" id="closingEstimatedProfitText">₹0</div>
+              </div>
+            </div>
+
+            <!-- Closing Stats Grid -->
+            <div class="closing-stats-grid">
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.todaySales">இன்றைய விற்பனை</div>
+                <div class="val" id="closingTodaySalesText" style="color:var(--teal-500);">₹0</div>
+              </div>
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.todayExpenses">இன்றைய செலவு</div>
+                <div class="val" id="closingTodayExpensesText" style="color:var(--coral-500);">₹0</div>
+              </div>
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.cashInDrawer">கல்லா ரொக்கம் (Cash)</div>
+                <div class="val" id="closingCashInDrawerText">₹0</div>
+              </div>
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.digitalPayments">டிஜிட்டல் வரவு (UPI/Card)</div>
+                <div class="val" id="closingDigitalSalesText" style="color:var(--cyan-400);">₹0</div>
+              </div>
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.creditGiven">வழங்கிய கடன்</div>
+                <div class="val" id="closingCreditGivenText" style="color:var(--amber-500);">₹0</div>
+              </div>
+              <div class="closing-stat-box">
+                <div class="label" data-i18n="closing.topProduct">அதிக வருவாய் ஈட்டிய பொருள்</div>
+                <div class="val" id="closingTopProductText" style="font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Rice 10kg</div>
+              </div>
+            </div>
+
+            <!-- Narrative Box -->
+            <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:var(--radius-md); padding:16px; font-size:0.95rem; line-height:1.6;" id="closingNarrativeText">
+              "இன்று உங்கள் மொத்த விற்பனை ₹5,120, செலவுகள் ₹1,850, மற்றும் மதிப்பிடப்பட்ட லாபம் ₹3,270. அதிக வருவாய் ஈட்டிய பொருள் 'அரிசி 10kg & சமையல் எண்ணெய்'."
+            </div>
+
+            <div style="margin-top:20px; display:flex; gap:12px;">
+              <button class="action-btn teal" id="btnPerformClosingSave" style="padding:12px 24px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="closing.performClosing">இன்றைய கணக்கை பதிவு செய்து முடி</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Past Closings Table -->
+          <div style="margin-top:28px;">
+            <h3 style="font-weight:800; margin-bottom:12px;">முந்தைய கணக்கு முடிவு பதிவுகள்</h3>
+            <div class="table-responsive">
+              <table class="kural-table">
+                <thead>
+                  <tr>
+                    <th>தேதி</th>
+                    <th>விற்பனை (₹)</th>
+                    <th>செலவு (₹)</th>
+                    <th>லாபம் (₹)</th>
+                    <th>ரொக்கம் (Cash)</th>
+                    <th>டிஜிட்டல் (UPI)</th>
+                    <th>சிறந்த பொருள்</th>
+                  </tr>
+                </thead>
+                <tbody id="closingHistoryTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      
+
+
+      <!-- ================= SECTION: AI BUSINESS COACH ================= -->
+      <section class="view-section" id="view-coach">
+        <div class="data-card">
+          <!-- Coach Header -->
+          <div class="coach-header-card">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <div style="width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg, var(--teal-500), var(--cyan-500)); color:var(--navy-950); display:flex; align-items:center; justify-content:center; font-weight:900;">AI</div>
+              <div>
+                <h2 data-i18n="coach.title" style="color:#FFFFFF; font-size:1.45rem;">AI வணிக ஆலோசகர் (Business Coach)</h2>
+                <p style="color:#CBD5E1; font-size:0.88rem;" data-i18n="coach.subtitle">உங்கள் கடை கணக்குகளை ஆய்வு செய்து நடைமுறை வணிக ஆலோசனைகள் வழங்கும் AI</p>
+              </div>
+            </div>
+
+            <!-- Interactive Q&A Search Box -->
+            <div class="coach-qa-box">
+              <input type="text" class="form-input" id="coachQuestionInput" placeholder="வணிகத்தைப் பற்றி ஏதேனும் கேட்கவும் (எ.கா: அதிகம் விற்ற பொருள் எது?)..." style="background:#FFFFFF; font-size:0.95rem; border-radius:var(--radius-full); padding:12px 20px;">
+              <button class="action-btn teal" id="coachVoiceAskBtn" style="border-radius:var(--radius-full); padding:10px 18px;" title="Speak question">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              </button>
+              <button class="action-btn primary" id="coachAskSubmitBtn" style="border-radius:var(--radius-full); padding:10px 22px;">
+                <span data-i18n="coach.askBtn">கேள்</span>
+              </button>
+            </div>
+
+            <!-- Quick Questions Chips -->
+            <div>
+              <div style="font-size:0.78rem; font-weight:700; color:var(--teal-500); margin-bottom:8px;">பொதுவான வணிக கேள்விகள் (1-Click Insights):</div>
+              <div class="voice-sample-chips" id="coachSampleQuestionChips">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Coach Answer Display Card -->
+          <div class="data-card" id="coachAnswerCard" style="border:2px solid var(--indigo-500); display:none; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="badge" style="background:var(--indigo-100); color:var(--indigo-600); font-weight:800;">AI Analysis Result</span>
+                <span style="font-weight:700; color:var(--navy-900);" id="coachQuestionEchoText">"அதிகம் விற்ற பொருள் எது?"</span>
+              </div>
+              <button class="action-btn secondary" id="coachSpeakAnswerBtn" style="padding:6px 14px; font-size:0.8rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>குரலில் கேள்</span>
+              </button>
+            </div>
+            <p style="font-size:1.05rem; line-height:1.6; color:var(--text-primary); font-weight:600;" id="coachAnswerBodyText">
+              ஆய்வு முடிவு இங்கே காட்டப்படும்...
+            </p>
+          </div>
+
+          <!-- Store Performance Key Insights -->
+          <div>
+            <h3 style="font-weight:800; margin-bottom:14px;" data-i18n="coach.insightsTitle">முக்கிய வணிக நுண்ணறிவு (Live Insights):</h3>
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <span class="metric-title" data-i18n="coach.weeklyProfitMargin">வாராந்திர லாப வரம்பு</span>
+                <div class="metric-value" id="coachProfitMarginText" style="color:var(--teal-600);">28%</div>
+                <div class="metric-footer">விற்பனைக்கு நிகரான ஆரோக்கியமான விகிதம்</div>
+              </div>
+              <div class="metric-card">
+                <span class="metric-title" data-i18n="coach.bestDay">அதிக விற்பனை நடந்த நாள்</span>
+                <div class="metric-value" id="coachBestDayText" style="font-size:1.4rem;">Sunday</div>
+                <div class="metric-footer">வார இறுதி சிறப்பு கொள்முதல்</div>
+              </div>
+              <div class="metric-card">
+                <span class="metric-title" data-i18n="coach.topExpenseCat">முக்கிய செலவு பிரிவு</span>
+                <div class="metric-value" id="coachTopExpenseText" style="font-size:1.4rem;">சரக்கு கொள்முதல்</div>
+                <div class="metric-footer">விற்பனையை பெருக்கும் முதலீடு</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Practical Recommendations -->
+          <div style="margin-top:28px;">
+            <h3 style="font-weight:800; margin-bottom:14px;" data-i18n="coach.recommendations">பரிந்துரைக்கப்படும் நடவடிக்கைகள் (Recommendations):</h3>
+            <div class="coach-recommendations-grid" id="coachRecommendationsGrid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION: UNUSUAL TRANSACTION ALERTS ================= -->
+      <section class="view-section" id="view-alerts">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="alerts.title">பாதுகாப்பு & முரண்பாடு எச்சரிக்கைகள் (Smart Alerts)</h2>
+              <p class="card-subtitle" data-i18n="alerts.subtitle">சாத்தியமான இரட்டை பதிவுகள், அசாதாரண செலவுகள் மற்றும் கடன் வரம்பு மீறல்களை கண்டறிதல்</p>
+            </div>
+            <button class="action-btn secondary" id="btnRefreshAlerts">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              <span>மீண்டும் ஆய்வு செய்</span>
+            </button>
+          </div>
+
+          <!-- Alert Cards Container -->
+          <div id="alertsListContainer" style="margin-top:20px;">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 5: REPORTS & ANALYTICS ================= -->
+      <section class="view-section" id="view-reports">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="reports.title">அறிக்கைகள் & பகுப்பாய்வு</h2>
+              <p class="card-subtitle" data-i18n="reports.subtitle">தினசரி மற்றும் வாராந்திர வணிக வளர்ச்சி விவரங்கள்</p>
+            </div>
+            <button class="action-btn primary" id="exportReportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span data-i18n="reports.exportPdf">அறிக்கையை பதிவிறக்கு</span>
+            </button>
+          </div>
+
+          <div class="charts-grid" style="margin-top:20px;">
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="reports.salesVsExpense">விற்பனை vs செலவு (7 நாட்கள்)</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" style="height:280px;">
+                <canvas id="reportsWeeklyCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 data-i18n="reports.categoryShare">செலவு வகைகள் பகிர்வு</h3>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" style="height:280px;">
+                <canvas id="reportsCategoryCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial P&L Summary Table -->
+          <div class="data-card" style="margin-top:20px; box-shadow:none; border:1px solid var(--border-subtle);">
+            <h3 style="margin-bottom:14px; font-weight:800;">லாப-நஷ்ட சுருக்கம் (P&L Breakdown)</h3>
+            <div class="table-responsive">
+              <table class="kural-table">
+                <tbody>
+                  <tr>
+                    <td><strong>மொத்த விற்பனை வருவாய் (Sales Revenue)</strong></td>
+                    <td id="repTotalSales" style="text-align:right; font-weight:800; color:var(--teal-600);">₹0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>மொத்த செலவுகள் (Operating Expenses)</strong></td>
+                    <td id="repTotalExpenses" style="text-align:right; font-weight:800; color:var(--coral-500);">- ₹0</td>
+                  </tr>
+                  <tr style="background:#F8FAFC; border-top:2px solid var(--border-subtle);">
+                    <td><strong>நிகர லாபம் (Net Profit)</strong></td>
+                    <td id="repNetProfit" style="text-align:right; font-weight:900; font-size:1.25rem; color:var(--navy-900);">₹0</td>
+                  </tr>
+                  <tr>
+                    <td><strong>நிலுவையிலுள்ள கடன் பாக்கி (Receivable Credit)</strong></td>
+                    <td id="repPendingUdhaar" style="text-align:right; font-weight:800; color:var(--amber-600);">₹0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 6: VOICE HISTORY & AUDIT LOGS ================= -->
+      <section class="view-section" id="view-voiceHistory">
+        <div class="data-card">
+          <div class="toolbar-row">
+            <div>
+              <h2 data-i18n="voiceHistory.title">குரல் கட்டளை வரலாறு</h2>
+              <p class="card-subtitle" data-i18n="voiceHistory.subtitle">நீங்கள் பேசிய குரல் பதிவுகள், AI புரிந்துகொண்ட விபரம் மற்றும் நிலை</p>
+            </div>
+            <button class="action-btn teal" id="historyVoiceTestBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span>புதிய குரல் கட்டளை பேசு</span>
+            </button>
+          </div>
+
+          <div class="table-responsive" style="margin-top:16px;">
+            <table class="kural-table">
+              <thead>
+                <tr>
+                  <th data-i18n="voiceHistory.time">நேரம்</th>
+                  <th>மொழி</th>
+                  <th data-i18n="voiceHistory.transcript">பேசிய வார்த்தைகள்</th>
+                  <th data-i18n="voiceHistory.intent">செயல்பாடு</th>
+                  <th data-i18n="voiceHistory.extractedData">பிரித்தெடுத்த விவரம்</th>
+                  <th data-i18n="voiceHistory.confidence">துல்லியம்</th>
+                </tr>
+              </thead>
+              <tbody id="voiceHistoryTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ================= SECTION 7: SETTINGS ================= -->
+      <section class="view-section" id="view-settings">
+        <div class="data-card" style="max-width:720px;">
+          <h2 data-i18n="settings.title" style="margin-bottom:6px;">வணிக அமைப்புகள்</h2>
+          <p class="card-subtitle" style="margin-bottom:24px;">கடை விபரங்கள், மொழி மற்றும் குரல் விருப்பங்களை மாற்றியமைக்கவும்</p>
+
+          <form id="settingsForm">
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.shopName">கடை பெயர்</label>
+              <input type="text" class="form-input" id="settingShopName" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.ownerName">உரிமையாளர் பெயர்</label>
+              <input type="text" class="form-input" id="settingOwnerName" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.phone">தொலைபேசி எண்</label>
+              <input type="text" class="form-input" id="settingPhone">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.businessType">வணிக வகை</label>
+              <select class="form-select" id="settingBusinessType">
+                <option value="kirana">மளிகை & நவதானிய கடை (Kirana)</option>
+                <option value="tea_stall">டீ கடை & பேக்கரி (Tea Stall)</option>
+                <option value="vegetable">காய்கறி & பழக்கடை (Vegetables)</option>
+                <option value="clothing">ஜவுளி & ஆயத்த ஆடைகள் (Clothing)</option>
+                <option value="hardware">ஹார்டுவேர் & எலக்ட்ரிக்கல் (Hardware)</option>
+                <option value="other">மற்ற உள்ளூர் வணிகம் (Other)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.langSelect">முன்னுரிமை மொழி</label>
+              <select class="form-select" id="settingLanguageSelect">
+                <!-- Populated dynamically with all 13 languages -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" data-i18n="settings.voiceSpeed">குரல் வாசிப்பு வேகம்</label>
+              <input type="range" min="0.7" max="1.3" step="0.1" value="1.0" class="form-input" id="settingVoiceSpeed">
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                <span>0.7x (மெதுவாக)</span>
+                <span id="voiceSpeedLabel" style="font-weight:700; color:var(--teal-600);">1.0x (இயல்பு)</span>
+                <span>1.3x (வேகமாக)</span>
+              </div>
+            </div>
+
+            <div class="form-group" style="display:flex; align-items:center; gap:12px; margin-top:16px;">
+              <input type="checkbox" id="settingVoiceFeedback" checked style="width:20px; height:20px; cursor:pointer;">
+              <label for="settingVoiceFeedback" style="cursor:pointer; font-weight:700; font-size:0.92rem;" data-i18n="settings.voiceFeedback">குரல் மூலம் பதில் பேசுதல் (Voice Audio Response)</label>
+            </div>
+
+            <div style="display:flex; gap:14px; margin-top:30px;">
+              <button type="submit" class="action-btn teal" style="flex:2;">
+                <span data-i18n="settings.saveSettings">அமைப்புகளை சேமி</span>
+              </button>
+              <button type="button" class="action-btn secondary" id="resetDemoDataBtn" style="flex:1;">
+                <span data-i18n="settings.resetData">டேட்டாவை ரீசெட் செய்</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
+<nav class="mobile-bottom-nav">
+  <button class="bottom-nav-item active" data-view="dashboard">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    <span data-i18n="nav.dashboard">முகப்பு</span>
+  </button>
+  <button class="bottom-nav-item" data-view="sales">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    <span data-i18n="nav.sales">விற்பனை</span>
+  </button>
+
+  <!-- Elevated Mobile Mic -->
+  <button class="mobile-elevated-mic" id="mobileMicBtn" aria-label="Speak">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+  </button>
+
+  <button class="bottom-nav-item" data-view="customers">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    <span data-i18n="nav.customers">கடன்</span>
+  </button>
+  <button class="bottom-nav-item" data-view="reports">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+    <span data-i18n="nav.reports">அறிக்கை</span>
+  </button>
+</nav>
+
+
+<!-- ================= MODAL 1: VOICE ASSISTANT INTERACTION ================= -->
+<div class="modal-overlay" id="voiceModal">
+  <div class="voice-modal-dialog">
+    <button class="close-btn" id="closeVoiceModalBtn" style="position:absolute; top:20px; right:20px; color:#94A3B8;">&times;</button>
+
+    <div class="voice-status-pill recording" id="voiceStatusPill">
+      <span class="pulse-dot"></span>
+      <span id="voiceStatusText" data-i18n="voice.listening">கேட்கிறது... பேசுங்கள்</span>
+    </div>
+
+    <!-- Live Animated Waveform Canvas -->
+    <div class="waveform-canvas-box">
+      <canvas id="voiceWaveformCanvas" width="450" height="90"></canvas>
+    </div>
+
+    <!-- Live Recognized Transcript Box -->
+    <div class="transcript-preview-box" id="voiceTranscriptBox">
+      "இன்று 2000 ரூபாய்க்கு விற்பனை நடந்தது"
+    </div>
+
+    <!-- AI Extracted Financial Confirmation Card -->
+    <div class="extracted-details-card" id="voiceConfirmationCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="intent-badge" id="voiceIntentBadge">விற்பனை பதிவு (ADD_SALE)</span>
+        <span style="font-size:0.82rem; color:#64748B;">துல்லியம்: <strong id="voiceConfidenceText">96%</strong></span>
+      </div>
+
+      <div class="extracted-amount-hero" id="voiceAmountHero">₹2,000</div>
+
+      <div class="detail-row">
+        <span class="detail-label" data-i18n="sales.item">விபரம்:</span>
+        <span class="detail-value" id="voiceItemValue">பொது விற்பனை</span>
+      </div>
+      <div class="detail-row" id="voiceCustomerRow" style="display:none;">
+        <span class="detail-label">வாடிக்கையாளர்:</span>
+        <span class="detail-value" id="voiceCustomerValue">-</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label" data-i18n="sales.paymentMode">செலுத்திய முறை:</span>
+        <span class="detail-value" id="voicePaymentModeValue">ரொக்கம் (Cash)</span>
+      </div>
+
+      <p style="font-size:0.75rem; color:#64748B; margin-top:12px; font-style:italic;">
+        * நிதி பாதுகாப்பு: உங்கள் உறுதிப்படுத்தலுக்கு பிறகே பரிவர்த்தனை கணக்கில் சேமிக்கப்படும்.
+      </p>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="confirmation-actions" id="voiceConfirmActions" style="display:none;">
+      <button class="action-btn teal" id="btnConfirmVoiceTransaction">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i18n="voice.confirmBtn">சரி, பதிவு செய்</span>
+      </button>
+      <button class="action-btn secondary" id="btnCancelVoiceTransaction" style="color:#FFFFFF; border-color:#334155; background:rgba(255,255,255,0.06);">
+        <span data-i18n="voice.cancelBtn">ரத்து செய்</span>
+      </button>
+    </div>
+
+    <!-- Speak Again Option -->
+    <div style="margin-top:20px;" id="voiceRetryWrap">
+      <button class="action-btn secondary" id="btnVoiceSpeakAgain" style="color:#CBD5E1; border-color:#334155; background:rgba(255,255,255,0.06); font-size:0.85rem;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        <span data-i18n="voice.tryAgain">மீண்டும் பேசவும்</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= MODAL 2: LANGUAGE SELECTION (ALL 13 LANGUAGES) ================= -->
+<div class="modal-overlay" id="langModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">மொழியை தேர்ந்தெடுக்கவும் / Select Language</h3>
+      <button class="close-btn" id="closeLangModalBtn">&times;</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">
+      13 இந்திய மொழிகளில் முழுமையான பயன்பாடு & குரல் சேவை:
+    </p>
+
+    <div class="language-grid" id="langModalGrid">
+      <!-- Populated dynamically with all 13 languages -->
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= MODAL 3: MANUAL ADD SALE ================= -->
+<div class="modal-overlay" id="addSaleModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="sales.addSale">+ புதிய விற்பனை சேர்க்க</h3>
+      <button class="close-btn" id="closeAddSaleModalBtn">&times;</button>
+    </div>
+
+    <form id="addSaleForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="sales.amount">விற்பனை தொகை (₹) *</label>
+        <input type="number" step="any" class="form-input" id="saleFormAmount" placeholder="2000" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="sales.item">பொருள் / விபரம்</label>
+        <input type="text" class="form-input" id="saleFormItem" placeholder="அரிசி 10kg, சர்க்கரை">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">வாடிக்கையாளர் (விருப்பத்தேர்வு)</label>
+        <input type="text" class="form-input" id="saleFormCustomer" placeholder="ரமேஷ் குமார் (கடன் என்றால் அவசியம்)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="sales.paymentMode">பணம் செலுத்திய முறை</label>
+        <select class="form-select" id="saleFormPaymentMode">
+          <option value="cash" data-i18n="sales.cash">ரொக்கம் (Cash)</option>
+          <option value="upi" data-i18n="sales.upi">யுபிஐ (UPI/GPay/PhonePe)</option>
+          <option value="credit" data-i18n="sales.credit">கடன் பாக்கி (Udhaar)</option>
+          <option value="card" data-i18n="sales.card">கார்டு (Card)</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">
+          <span data-i18n="common.save">பதிவு செய்</span>
+        </button>
+        <button type="button" class="action-btn secondary" id="cancelAddSaleModalBtn" data-i18n="common.close">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ================= MODAL 4: MANUAL ADD EXPENSE ================= -->
+<div class="modal-overlay" id="addExpenseModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="expenses.addExpense">+ புதிய செலவு சேர்க்க</h3>
+      <button class="close-btn" id="closeAddExpenseModalBtn">&times;</button>
+    </div>
+
+    <form id="addExpenseForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="expenses.amount">செலவு தொகை (₹) *</label>
+        <input type="number" step="any" class="form-input" id="expFormAmount" placeholder="250" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="expenses.category">செலவு வகை</label>
+        <select class="form-select" id="expFormCategory">
+          <option value="tea_snacks">டீ & சிற்றுண்டி / பால்</option>
+          <option value="inventory">சரக்கு கொள்முதல் (Stock)</option>
+          <option value="rent">கடை வாடகை</option>
+          <option value="utilities">மின்சாரம் / தண்ணீர் கட்டணம்</option>
+          <option value="salary">ஊதியம் / தினசரி சம்பளம்</option>
+          <option value="transport">போக்குவரத்து / ஆட்டோ</option>
+          <option value="maintenance">பராமரிப்பு & பழுது</option>
+          <option value="misc">இதர செலவுகள்</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="expenses.notes">குறிப்பு / யாருக்கு வழங்கப்பட்டது</label>
+        <input type="text" class="form-input" id="expFormNotes" placeholder="பால் பாக்கெட் வாங்கியது">
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">
+          <span data-i18n="common.save">பதிவு செய்</span>
+        </button>
+        <button type="button" class="action-btn secondary" id="cancelAddExpenseModalBtn" data-i18n="common.close">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ================= MODAL 5: ADD CUSTOMER ================= -->
+<div class="modal-overlay" id="addCustomerModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" data-i18n="customers.addCustomer">+ புதிய வாடிக்கையாளர்</h3>
+      <button class="close-btn" id="closeAddCustomerModalBtn">&times;</button>
+    </div>
+
+    <form id="addCustomerForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="customers.name">பெயர் *</label>
+        <input type="text" class="form-input" id="custFormName" placeholder="சுரேஷ் சர்மா" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="customers.phone">தொலைபேசி எண்</label>
+        <input type="tel" class="form-input" id="custFormPhone" placeholder="9876543210">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="customers.balance">ஆரம்ப கடன் பாக்கி தொகை (₹)</label>
+        <input type="number" step="any" class="form-input" id="custFormBalance" placeholder="0" value="0">
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">
+          <span data-i18n="common.save">வாடிக்கையாளரை சேர்</span>
+        </button>
+        <button type="button" class="action-btn secondary" id="cancelAddCustomerModalBtn" data-i18n="common.close">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- ================= MODAL 6: SETTLE / ADJUST UDHAAR CREDIT ================= -->
+<div class="modal-overlay" id="settleUdhaarModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="settleModalTitle">கடன் வரவு / பற்று</h3>
+      <button class="close-btn" id="closeSettleModalBtn">&times;</button>
+    </div>
+
+    <form id="settleUdhaarForm">
+      <input type="hidden" id="settleCustomerId">
+      <input type="hidden" id="settleActionType" value="RECEIVE">
+
+      <div style="background:#F8FAFC; padding:16px; border-radius:var(--radius-md); border:1px solid var(--border-subtle); margin-bottom:18px;">
+        <div style="font-size:0.88rem; color:var(--text-secondary);">வாடிக்கையாளர்: <strong id="settleCustomerNameText" style="color:var(--navy-900);">-</strong></div>
+        <div style="font-size:0.88rem; color:var(--text-secondary); margin-top:6px;">தற்போதைய பாக்கி: <strong id="settleCustomerCurrentBalanceText" style="color:var(--coral-500); font-size:1.05rem;">-</strong></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" id="settleAmountLabel">வசூலிக்கும் தொகை (₹) *</label>
+        <input type="number" step="any" class="form-input" id="settleAmountInput" placeholder="500" required>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-top:24px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">
+          <span id="settleSubmitBtnText">தொகையை வரவு வை</span>
+        </button>
+        <button type="button" class="action-btn secondary" id="cancelSettleModalBtn" data-i18n="common.close">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Container for Status Alerts -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Scripts -->
+<script src="js/translations.js"></script>
+<script src="js/ai-nlp-engine.js"></script>
+<script src="js/speech-engine.js"></script>
+<script src="js/store.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/advanced-features.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
