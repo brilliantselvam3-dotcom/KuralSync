@@ -161,7 +161,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (viewName === 'alerts') renderAlerts();
 
     // Close mobile drawer if opened
-    document.getElementById('appSidebar')?.classList.remove('open');
+    closeSidebarDrawer();
+  }
+
+  // Mobile drawer controls
+  const appSidebar = document.getElementById('appSidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+  function openSidebarDrawer() {
+    appSidebar?.classList.add('open');
+    sidebarBackdrop?.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSidebarDrawer() {
+    appSidebar?.classList.remove('open');
+    sidebarBackdrop?.classList.remove('active');
+    document.body.style.overflow = '';
   }
 
   // Attach navigation listeners
@@ -174,8 +190,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Mobile menu toggle button
   document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
-    document.getElementById('appSidebar')?.classList.toggle('open');
+    if (appSidebar?.classList.contains('open')) {
+      closeSidebarDrawer();
+    } else {
+      openSidebarDrawer();
+    }
   });
+
+  document.getElementById('sidebarCloseBtn')?.addEventListener('click', closeSidebarDrawer);
+  sidebarBackdrop?.addEventListener('click', closeSidebarDrawer);
 
   // 5. Render Core UI Elements
   function renderAll() {
