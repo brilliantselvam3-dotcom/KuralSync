@@ -1324,7 +1324,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!auth.isAuthenticated()) {
       authWrapper.style.display = 'flex';
       appContainer.style.display = 'none';
-      showAuthCard('authLoginCard');
+      const hasVisited = localStorage.getItem('kuralsync_visited');
+      if (!hasVisited) {
+        showAuthCard('authWelcomeCard');
+      } else {
+        showAuthCard('authLoginCard');
+      }
       const authLangSelect = document.getElementById('authLanguageSelect');
       if (authLangSelect) authLangSelect.value = currentLang;
       return;
@@ -1366,7 +1371,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showAuthCard(cardId) {
-    const cards = ['authLoginCard', 'authSignupCard', 'authOtpCard', 'authForgotCard', 'authCategoryCard', 'authOnboardingCard'];
+    const cards = ['authWelcomeCard', 'authLoginCard', 'authSignupCard', 'authOtpCard', 'authForgotCard', 'authCategoryCard', 'authOnboardingCard'];
     cards.forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = id === cardId ? 'block' : 'none';
@@ -1390,6 +1395,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function setupAuthEvents() {
     const t = () => (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang].auth) || TRANSLATIONS.ta.auth;
+
+    // Welcome Card CTAs
+    document.getElementById('btnWelcomeGetStarted')?.addEventListener('click', () => {
+      localStorage.setItem('kuralsync_visited', 'true');
+      showAuthCard('authSignupCard');
+    });
+    document.getElementById('btnWelcomeGoToLogin')?.addEventListener('click', () => {
+      localStorage.setItem('kuralsync_visited', 'true');
+      showAuthCard('authLoginCard');
+    });
 
     const authLangSelect = document.getElementById('authLanguageSelect');
     if (authLangSelect) {
