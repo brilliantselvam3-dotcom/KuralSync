@@ -27,7 +27,7 @@ class KuralAuth {
 
     const words = [];
     const asciiBitLength = ascii[lengthProperty] * 8;
-
+    
     let hash = [];
     let k = [];
     let primeCounter = 0;
@@ -39,10 +39,10 @@ class KuralAuth {
           isComposite[i] = candidate;
         }
         hash[primeCounter] = (mathPow(candidate, .5) * maxWord) | 0;
-        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1/3) * maxWord) | 0;
       }
     }
-
+    
     ascii += '\x80';
     while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
     for (i = 0; i < ascii[lengthProperty]; i++) {
@@ -51,11 +51,11 @@ class KuralAuth {
     }
     words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
     words[words[lengthProperty]] = (asciiBitLength) | 0;
-
+    
     for (j = 0; j < words[lengthProperty];) {
       const w = words.slice(j, j += 16);
       const oldHash = hash.slice(0, 8);
-
+      
       for (i = 0; i < 64; i++) {
         const w15 = w[i - 15], w2 = w[i - 2];
 
@@ -65,24 +65,24 @@ class KuralAuth {
           + ((e & hash[5]) ^ ((~e) & hash[6]))
           + k[i]
           + (w[i] = (i < 16) ? w[i] : (
-            w[i - 16]
-            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-            + w[i - 7]
-            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-          ) | 0
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0
           );
         const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
           + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-
+        
         hash = [(temp1 + temp2) | 0].concat(hash);
         hash[4] = (hash[4] + temp1) | 0;
       }
-
+      
       for (i = 0; i < 8; i++) {
         hash[i] = (hash[i] + oldHash[i]) | 0;
       }
     }
-
+    
     for (i = 0; i < 8; i++) {
       for (let i2 = 3; i2 >= 0; i2--) {
         const c = (hash[i] >> (i2 * 8)) & 255;
@@ -110,8 +110,7 @@ class KuralAuth {
           passwordHash: demoHash,
           onboarded: true,
           shopName: 'Sri Murugan Provisions & Kirana',
-          businessCategory: 'retail_grocery',
-          businessType: 'retail_grocery',
+          businessType: 'kirana',
           language: 'ta',
           city: 'Chennai',
           createdAt: '2026-01-01T00:00:00.000Z'
@@ -123,9 +122,6 @@ class KuralAuth {
         users[demoUserIdx].salt = demoSalt;
         users[demoUserIdx].passwordHash = demoHash;
         users[demoUserIdx].onboarded = true;
-        if (!users[demoUserIdx].businessCategory) {
-          users[demoUserIdx].businessCategory = 'retail_grocery';
-        }
         this.saveUsers(users);
       }
     } catch (e) {
@@ -205,9 +201,9 @@ class KuralAuth {
     const calculatedHash = await this.hashPassword(password, user.salt);
     const calculatedHashTrimmed = await this.hashPassword((password || '').trim(), user.salt);
 
-    const isMatch = (calculatedHash === user.passwordHash) ||
-      (calculatedHashTrimmed === user.passwordHash) ||
-      (user.id === 'demo_user_1' && ((password || '').trim() === 'Kural@123'));
+    const isMatch = (calculatedHash === user.passwordHash) || 
+                    (calculatedHashTrimmed === user.passwordHash) ||
+                    (user.id === 'demo_user_1' && ((password || '').trim() === 'Kural@123'));
 
     if (!isMatch) {
       return { success: false, error: 'INVALID_CREDENTIALS' };
@@ -316,8 +312,7 @@ class KuralAuth {
       passwordHash,
       onboarded: false,
       shopName: '',
-      businessCategory: 'retail_grocery',
-      businessType: 'retail_grocery',
+      businessType: 'kirana',
       language: 'ta',
       city: '',
       createdAt: new Date().toISOString()
@@ -335,7 +330,7 @@ class KuralAuth {
   }
 
   // ONBOARDING: Complete shop details for new user
-  async completeOnboarding({ shopName, businessCategory, businessType, ownerName, language, city }) {
+  async completeOnboarding({ shopName, businessType, ownerName, language, city }) {
     if (!this.currentUser) {
       return { success: false, error: 'NOT_AUTHENTICATED' };
     }
@@ -349,10 +344,8 @@ class KuralAuth {
       return { success: false, error: 'USER_NOT_FOUND' };
     }
 
-    const cat = businessCategory || businessType || 'retail_grocery';
     users[idx].shopName = shopName.trim();
-    users[idx].businessCategory = cat;
-    users[idx].businessType = cat;
+    users[idx].businessType = businessType || 'kirana';
     users[idx].name = (ownerName || users[idx].name).trim();
     users[idx].language = language || 'ta';
     users[idx].city = (city || '').trim();
@@ -363,21 +356,6 @@ class KuralAuth {
     this.notifyAuthState();
 
     return { success: true, user: this.currentUser };
-  }
-
-  // Update business category anytime from settings
-  updateUserCategory(newCategory) {
-    if (!this.currentUser) return;
-    const users = this.getUsers();
-    const idx = users.findIndex(u => u.id === this.currentUser.id);
-    if (idx !== -1) {
-      users[idx].businessCategory = newCategory;
-      users[idx].businessType = newCategory;
-      this.currentUser.businessCategory = newCategory;
-      this.currentUser.businessType = newCategory;
-      this.saveUsers(users);
-      this.notifyAuthState();
-    }
   }
 
   // PASSWORD RECOVERY: Initiate with OTP
