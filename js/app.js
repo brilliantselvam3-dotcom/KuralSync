@@ -285,569 +285,483 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Unified Dashboard Engine with 4 Personalized Experiences
+  // Active POS Cart state for Retail & Grocery
+  let activePosCart = [];
+
+  // ================= 1. RETAIL POS DASHBOARD BUILDER =================
+  function renderRetailPOSDashboard() {
+    const m = store.getCategoryMetrics('retail_grocery');
+    
+    // 1. KPIs
+    const elSales = document.getElementById('retailKpiSales');
+    const elBills = document.getElementById('retailKpiBillCount');
+    const elProfit = document.getElementById('retailKpiProfit');
+    const elUdhaar = document.getElementById('retailKpiUdhaar');
+    const elStock = document.getElementById('retailKpiLowStock');
+    
+    if (elSales) elSales.textContent = `₹${m.todaySales.toLocaleString('en-IN')}`;
+    if (elBills) elBills.textContent = `${m.todaySalesCount} பில்கள் போடப்பட்டுள்ளன`;
+    if (elProfit) elProfit.textContent = `₹${m.estimatedProfit.toLocaleString('en-IN')}`;
+    if (elUdhaar) elUdhaar.textContent = `₹${m.pendingUdhaar.toLocaleString('en-IN')}`;
+    if (elStock) elStock.textContent = `${m.lowStockCount} SKUs எச்சரிக்கை`;
+
+    // 2. Customer select for Udhaar
+    const custSel = document.getElementById('posCustomerSelect');
+    if (custSel) {
+      const customers = store.state.customers || [];
+      custSel.innerHTML = `<option value="">நேரடி வாடிக்கையாளர் (Walk-in Customer)</option>` +
+        customers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (பாக்கி: ₹${c.balance || 0})</option>`).join('');
+    }
+
+    // 3. Render Product Catalog Grid
+    renderPosCatalogGrid('all');
+
+    // 4. Render Active Cart
+    renderPosCart();
+
+    // 5. Render Inventory Table
+    renderRetailInventoryTable();
+  }
+
+  function renderPosCatalogGrid(filterCategory = 'all') {
+    const grid = document.getElementById('posProductsGrid');
+    if (!grid) return;
+
+    let items = store.state.inventory || [];
+    if (filterCategory !== 'all') {
+      items = items.filter(i => (i.category || '').toLowerCase().includes(filterCategory.toLowerCase()));
+    }
+
+    const searchVal = document.getElementById('posProductSearchInput')?.value.trim().toLowerCase();
+    if (searchVal) {
+      items = items.filter(i => (i.name || '').toLowerCase().includes(searchVal));
+    }
+
+    if (items.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:#94A3B8;">பொருட்கள் எதுவும் கிடைக்கவில்லை</div>`;
+      return;
+    }
+
+    grid.innerHTML = items.map(item => {
+      const isLow = (item.stock || 0) <= (item.minStock || 5);
+      const icon = item.category === 'grains' ? '🌾' : (item.category === 'oils' ? '🛢️' : (item.category === 'pulses' ? '🫘' : (item.category === 'spices' ? '🌶️' : '📦')));
+      return `
+        <div class="pos-prod-card" data-prod-id="${item.id}">
+          <div class="pos-prod-top">
+            <span class="pos-prod-badge">${icon}</span>
+            <span class="pos-stock-tag ${isLow ? 'low-stock' : 'in-stock'}">${item.stock} ${item.unit}</span>
+          </div>
+          <div class="pos-prod-name">${escapeHtml(item.name)}</div>
+          <div class="pos-prod-unit">விலை / ${item.unit}</div>
+          <div class="pos-prod-bottom">
+            <span class="pos-prod-price">₹${item.sellingPrice}</span>
+            <button type="button" class="pos-btn-add" onclick="window.kuralApp.posAddToCart('${item.id}')">+ பில்லில் சேர்</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderPosCart() {
+    const list = document.getElementById('posCartItemsList');
+    const elCount = document.getElementById('posCartItemCount');
+    const elSub = document.getElementById('posCartSubtotal');
+    const elNet = document.getElementById('posCartNetAmount');
+    if (!list) return;
+
+    if (activePosCart.length === 0) {
+      list.innerHTML = `
+        <div class="pos-cart-empty">
+          <div class="empty-cart-icon">🛒</div>
+          <p>பொருட்களை பில்லில் சேர்க்க இடப்பக்க அட்டவணையில் கிளிக் செய்யவும்</p>
+        </div>
+      `;
+      if (elCount) elCount.textContent = '0';
+      if (elSub) elSub.textContent = '₹0.00';
+      if (elNet) elNet.textContent = '₹0.00';
+      return;
+    }
+
+    let subtotal = 0;
+    let totalQty = 0;
+
+    list.innerHTML = activePosCart.map((ci, idx) => {
+      const itemTotal = ci.price * ci.qty;
+      subtotal += itemTotal;
+      totalQty += ci.qty;
+
+      return `
+        <div class="pos-cart-item">
+          <div class="pos-ci-left">
+            <div class="pos-ci-name">${escapeHtml(ci.name)}</div>
+            <div class="pos-ci-rate">₹${ci.price} × ${ci.qty} ${ci.unit}</div>
+          </div>
+          <div class="pos-ci-qty-ctrls">
+            <button type="button" class="pos-qty-btn" onclick="window.kuralApp.posCartQty(${idx}, -1)">-</button>
+            <span class="pos-qty-val">${ci.qty}</span>
+            <button type="button" class="pos-qty-btn" onclick="window.kuralApp.posCartQty(${idx}, 1)">+</button>
+          </div>
+          <div class="pos-ci-total">₹${itemTotal.toLocaleString('en-IN')}</div>
+        </div>
+      `;
+    }).join('');
+
+    if (elCount) elCount.textContent = `${totalQty} (${activePosCart.length} SKUs)`;
+    if (elSub) elSub.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+    if (elNet) elNet.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+  }
+
+  function renderRetailInventoryTable() {
+    const tbody = document.getElementById('retailInventoryTableBody');
+    if (!tbody) return;
+
+    const inv = store.state.inventory || [];
+    tbody.innerHTML = inv.map(item => {
+      const isLow = (item.stock || 0) <= (item.minStock || 5);
+      return `
+        <tr>
+          <td><strong>${escapeHtml(item.name)}</strong></td>
+          <td><span class="badge clear">${escapeHtml(item.category)}</span></td>
+          <td>${item.unit}</td>
+          <td style="font-weight:900; color:${isLow ? 'var(--coral-500)' : 'var(--navy-900)'};">
+            ${item.stock} ${item.unit} ${isLow ? '<span style="color:var(--coral-500); font-size:0.75rem;">(குறைவு)</span>' : ''}
+          </td>
+          <td style="font-weight:800; color:var(--teal-600);">₹${item.sellingPrice}</td>
+          <td style="color:#64748B;">₹${item.purchasePrice || '-'}</td>
+          <td style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(item.supplier || 'Local Mills')}</td>
+          <td>
+            <button class="action-btn secondary small" onclick="window.kuralApp.restockItem('${item.id}', 10)">+10 சேர்</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ================= 2. ROADSIDE STREET COCKPIT BUILDER =================
+  function renderStreetCounterDashboard() {
+    const m = store.getCategoryMetrics('roadside_street');
+
+    // 1. Giant Ticker
+    const elGiant = document.getElementById('streetGiantSales');
+    const elCash = document.getElementById('streetSplitCash');
+    const elUpi = document.getElementById('streetSplitUpi');
+    const elProfit = document.getElementById('streetSplitProfit');
+
+    if (elGiant) elGiant.textContent = m.todaySales.toLocaleString('en-IN');
+    if (elCash) elCash.textContent = `₹${m.cashCollected.toLocaleString('en-IN')}`;
+    if (elUpi) elUpi.textContent = `₹${m.upiCollections.toLocaleString('en-IN')}`;
+    if (elProfit) elProfit.textContent = `₹${m.estimatedProfit.toLocaleString('en-IN')}`;
+
+    // 2. Menu Item Tiles Grid
+    const menuGrid = document.getElementById('streetMenuTilesGrid');
+    if (menuGrid) {
+      const items = store.state.menuItems || [];
+      menuGrid.innerHTML = items.map(item => `
+        <button type="button" class="street-menu-tile-btn" onclick="window.kuralApp.triggerStreetMenuItemSale('${escapeHtml(item.name)}', ${item.price})">
+          <div>
+            <span class="street-menu-title">${escapeHtml(item.name)}</span>
+            <span class="street-menu-price">₹${item.price}</span>
+          </div>
+          <span class="street-tile-plus">+1</span>
+        </button>
+      `).join('');
+    }
+
+    // 3. Live Stream of Today's Sales
+    renderStreetLiveStream();
+  }
+
+  function renderStreetLiveStream() {
+    const stream = document.getElementById('streetStreamList');
+    if (!stream) return;
+
+    const sales = (store.state.sales || []).slice(0, 8);
+    if (sales.length === 0) {
+      stream.innerHTML = `<div style="text-align:center; padding:20px; color:#94A3B8;">இன்னும் விற்பனைகள் பதிவாகவில்லை. மேலேயுள்ள பட்டனை கிளிக் செய்யவும்.</div>`;
+      return;
+    }
+
+    stream.innerHTML = sales.map(s => {
+      const timeStr = new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `
+        <div class="street-stream-item">
+          <div>
+            <span class="street-si-time">${timeStr}</span> · 
+            <strong class="street-si-name">${escapeHtml(s.item || 'உடனடி கவுண்டர் விற்பனை')}</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span class="street-si-mode ${s.paymentMode === 'upi' ? 'upi' : 'cash'}">${s.paymentMode || 'CASH'}</span>
+            <span class="street-si-amt">₹${s.amount.toLocaleString('en-IN')}</span>
+            <button type="button" class="pos-btn-clear" onclick="window.kuralApp.undoSale('${s.id}')" title="Undo">அழி ↩</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ================= 3. WHOLESALE MANDI ERP BUILDER =================
+  function renderWholesaleERPDashboard() {
+    const m = store.getCategoryMetrics('market_wholesale');
+
+    // 1. Mandi Enterprise Ticker
+    const elTurnover = document.getElementById('wsKpiTurnover');
+    const elVol = document.getElementById('wsKpiVolume');
+    const elRec = document.getElementById('wsKpiReceivables');
+    const elPay = document.getElementById('wsKpiPayables');
+    const elDisp = document.getElementById('wsKpiDispatches');
+
+    if (elTurnover) elTurnover.textContent = `₹${m.todaySales.toLocaleString('en-IN')}`;
+    if (elVol) elVol.textContent = `${m.totalBags} Bags / Crates`;
+    if (elRec) elRec.textContent = `₹${m.pendingUdhaar.toLocaleString('en-IN')}`;
+    if (elPay) elPay.textContent = `₹${m.supplierDues.toLocaleString('en-IN')}`;
+    if (elDisp) elDisp.textContent = `${m.activeDispatches} லாரிகள் வழியில்`;
+
+    // 2. Active Bulk Orders Table
+    const tbody = document.getElementById('wsOrdersTableBody');
+    if (tbody) {
+      const orders = store.state.wholesaleOrders || [];
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong style="font-family:monospace; color:#2563EB;">#${escapeHtml(o.id)}</strong></td>
+          <td><strong>${escapeHtml(o.partyName)}</strong></td>
+          <td>${escapeHtml(o.item)}</td>
+          <td><span class="badge clear" style="font-weight:800;">${o.qty} ${o.unit}</span></td>
+          <td>₹${o.rate || 0}</td>
+          <td style="font-weight:900; color:var(--teal-600);">₹${(o.totalAmount || 0).toLocaleString('en-IN')}</td>
+          <td>
+            <div>முன்பணம்: <strong>₹${o.advance || 0}</strong></div>
+            <div style="font-size:0.75rem; color:${o.balance > 0 ? '#DC2626' : '#16A34A'};">பாக்கி: ₹${o.balance || 0}</div>
+          </td>
+          <td><span style="font-family:monospace; font-weight:700; background:#F1F5F9; padding:2px 6px; border-radius:4px;">${escapeHtml(o.vehicleNo || 'TN-45-AQ-2910')}</span></td>
+          <td>
+            <select class="form-select" style="padding:4px 8px; font-size:0.75rem; border-radius:6px; font-weight:700;" onchange="window.kuralApp.changeWholesaleStatus('${o.id}', this.value)">
+              <option value="In Transit" ${o.dispatchStatus === 'In Transit' ? 'selected' : ''}>🚚 வழியில் (In Transit)</option>
+              <option value="Pending Dispatch" ${o.dispatchStatus === 'Pending Dispatch' ? 'selected' : ''}>⏳ தயார் (Pending)</option>
+              <option value="Delivered" ${o.dispatchStatus === 'Delivered' ? 'selected' : ''}>✅ டெலிவரி (Delivered)</option>
+            </select>
+          </td>
+          <td>
+            <button class="action-btn secondary small" onclick="alert('ஆர்டர் #${o.id} லாரி பில் அச்சிடப்பட்டது')">பில் 🖨️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // 3. Mandi Daily Rates List
+    const ratesList = document.getElementById('wsMandiRatesList');
+    if (ratesList) {
+      const commodities = [
+        { name: 'பெல்லாரி வெங்காயம் (Onion)', stock: '180 மூட்டைகள்', rate: '₹2,400', unit: '50kg மூட்டை', change: '+₹40 ▲' },
+        { name: 'தக்காளி நாட்டு ரகம் (Tomato)', stock: '95 கூடைகள்', rate: '₹680', unit: '25kg கூடை', change: '-₹20 ▼' },
+        { name: 'ஷிம்லா ஆப்பிள் (Apple)', stock: '45 பெட்டிகள்', rate: '₹1,950', unit: '20kg பெட்டி', change: '+₹100 ▲' },
+        { name: 'சோனா மசூரி அரிசி (Rice)', stock: '320 மூட்டைகள்', rate: '₹3,400', unit: '75kg மூட்டை', change: 'நிலையானது' },
+        { name: 'ஆக்ரா உருளைக்கிழங்கு (Potato)', stock: '140 மூட்டைகள்', rate: '₹1,450', unit: '50kg மூட்டை', change: '+₹15 ▲' }
+      ];
+
+      ratesList.innerHTML = commodities.map(c => `
+        <div class="mandi-rate-card">
+          <div>
+            <div class="mandi-rc-name">${c.name}</div>
+            <div class="mandi-rc-stock">இருப்பு: ${c.stock}</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="mandi-rc-rate">${c.rate}</div>
+            <div class="mandi-rc-unit">அலகு: ${c.unit} <span style="color:#16A34A; font-weight:800;">${c.change}</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 4. Mandi Transporter Ledger Summary
+    const ledgerGrid = document.getElementById('wsLedgerGrid');
+    if (ledgerGrid) {
+      ledgerGrid.innerHTML = `
+        <div class="mandi-ledger-card">
+          <div class="mandi-ledger-title">🚚 லாரி டிரான்ஸ்போர்ட் வாடகை</div>
+          <div style="font-size:1.2rem; font-weight:900; color:var(--navy-900);">₹14,500 கொடுக்கப்பட்டது</div>
+          <p style="font-size:0.75rem; color:#64748B; margin:4px 0 0;">சேலம் & மதுரை ரூட் லாரிகள்</p>
+        </div>
+        <div class="mandi-ledger-card">
+          <div class="mandi-ledger-title">🌾 சப்ளையர்/விவசாயி கமிஷன்</div>
+          <div style="font-size:1.2rem; font-weight:900; color:var(--coral-600);">₹18,500 பாக்கி உள்ளது</div>
+          <p style="font-size:0.75rem; color:#64748B; margin:4px 0 0;">3 விவசாய கூட்டமைப்புகள்</p>
+        </div>
+        <div class="mandi-ledger-card">
+          <div class="mandi-ledger-title">📦 கூலி & லோடிங் செலவுகள்</div>
+          <div style="font-size:1.2rem; font-weight:900; color:var(--teal-600);">₹3,200 இன்று தீர்க்கப்பட்டது</div>
+          <p style="font-size:0.75rem; color:#64748B; margin:4px 0 0;">மண்டி தொழிலாளர்கள் 8 பேர்</p>
+        </div>
+      `;
+    }
+  }
+
+  // ================= 4. SERVICE CRM & KANBAN BUILDER =================
+  function renderServiceCRMDashboard() {
+    const m = store.getCategoryMetrics('service_business');
+
+    // 1. Service KPIs
+    const elRev = document.getElementById('srvKpiRevenue');
+    const elAct = document.getElementById('srvKpiActive');
+    const elReady = document.getElementById('srvKpiReady');
+    const elAdv = document.getElementById('srvKpiAdvance');
+    const elBal = document.getElementById('srvKpiBalance');
+
+    if (elRev) elRev.textContent = `₹${m.todaySales.toLocaleString('en-IN')}`;
+    if (elAct) elAct.textContent = `${m.activeOrders} பணிகள்`;
+    if (elReady) elReady.textContent = `${m.completedToday} சேவைகள்`;
+    if (elAdv) elAdv.textContent = `₹${m.totalAdvances.toLocaleString('en-IN')}`;
+    if (elBal) elBal.textContent = `₹${m.totalBalances.toLocaleString('en-IN')}`;
+
+    // 2. 4-Stage Kanban Pipeline
+    const orders = store.state.serviceOrders || [];
+
+    const colReceived = document.getElementById('srvColReceived');
+    const colProgress = document.getElementById('srvColProgress');
+    const colReady = document.getElementById('srvColReady');
+    const colDelivered = document.getElementById('srvColDelivered');
+
+    const listReceived = orders.filter(o => o.status === 'Received');
+    const listProgress = orders.filter(o => o.status === 'In Progress');
+    const listReady = orders.filter(o => o.status === 'Ready');
+    const listDelivered = orders.filter(o => o.status === 'Delivered');
+
+    document.getElementById('srvCountReceived').textContent = listReceived.length;
+    document.getElementById('srvCountProgress').textContent = listProgress.length;
+    document.getElementById('srvCountReady').textContent = listReady.length;
+    document.getElementById('srvCountDelivered').textContent = listDelivered.length;
+
+    const renderKanbanCard = (o, nextStage = null, actionLabel = 'நகர்த்து ➔') => `
+      <div class="service-job-card-kanban">
+        <div class="sjk-top">
+          <span class="sjk-id">#${escapeHtml(o.id)}</span>
+          <span class="sjk-date-badge">டெலிவரி: ${new Date(o.expectedDate || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}</span>
+        </div>
+        <div class="sjk-customer">${escapeHtml(o.customerName)}</div>
+        <div class="sjk-service">🧵 ${escapeHtml(o.serviceType)}</div>
+        <div class="sjk-money-row">
+          <span>கட்டணம்: <strong>₹${o.charge}</strong></span>
+          <span>முன்பணம்: <strong style="color:#059669;">₹${o.advance}</strong></span>
+          <span class="sjk-balance-due">பாக்கி: ₹${o.balance}</span>
+        </div>
+        ${nextStage ? `
+          <div class="sjk-actions">
+            <button type="button" class="sjk-btn-advance" onclick="window.kuralApp.changeServiceStatus('${o.id}', '${nextStage}')">${actionLabel}</button>
+          </div>
+        ` : (o.status === 'Ready' ? `
+          <div class="sjk-actions">
+            <button type="button" class="sjk-btn-advance" style="background:var(--teal-500); color:var(--navy-950); font-weight:900;" onclick="window.kuralApp.deliverServiceJob('${o.id}')">📦 டெலிவரி & வசூலி</button>
+          </div>
+        ` : `
+          <div style="font-size:0.75rem; color:#059669; font-weight:800; text-align:center;">வாடிக்கையாளரிடம் வழங்கப்பட்டது ✓</div>
+        `)}
+      </div>
+    `;
+
+    if (colReceived) colReceived.innerHTML = listReceived.map(o => renderKanbanCard(o, 'In Progress', 'பணி தொடங்குக ➔')).join('') || '<div style="padding:20px; text-align:center; color:#94A3B8; font-size:0.8rem;">புதிய ஆர்டர்கள் இல்லை</div>';
+    if (colProgress) colProgress.innerHTML = listProgress.map(o => renderKanbanCard(o, 'Ready', 'வேலை முடிந்தது ✅')).join('') || '<div style="padding:20px; text-align:center; color:#94A3B8; font-size:0.8rem;">பணியில் இல்லை</div>';
+    if (colReady) colReady.innerHTML = listReady.map(o => renderKanbanCard(o, null, '')).join('') || '<div style="padding:20px; text-align:center; color:#94A3B8; font-size:0.8rem;">டெலிவரிக்கு தயாரானவை இல்லை</div>';
+    if (colDelivered) colDelivered.innerHTML = listDelivered.map(o => renderKanbanCard(o, null, '')).join('') || '<div style="padding:20px; text-align:center; color:#94A3B8; font-size:0.8rem;">வழங்கப்பட்டவை இல்லை</div>';
+
+    // 3. 48-Hour Delivery Timeline
+    const timeline = document.getElementById('srvTimelineCards');
+    if (timeline) {
+      const upcoming = orders.filter(o => o.status !== 'Delivered');
+      timeline.innerHTML = upcoming.map(o => `
+        <div class="timeline-card-item">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="color:var(--navy-900);">${escapeHtml(o.customerName)}</strong>
+            <span style="font-size:0.72rem; font-weight:800; color:#2563EB;">${escapeHtml(o.phone || '-')}</span>
+          </div>
+          <div style="font-size:0.82rem; color:#475569; margin-bottom:6px;">${escapeHtml(o.serviceType)}</div>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+            <span>வாக்களித்த தேதி: <strong>${new Date(o.expectedDate || Date.now()).toLocaleDateString()}</strong></span>
+            <span style="color:#DC2626; font-weight:800;">பாக்கி: ₹${o.balance}</span>
+          </div>
+        </div>
+      `).join('') || '<div style="color:#94A3B8; font-size:0.85rem;">அடுத்த 48 மணிநேரத்திற்கு டெலிவரி பணிகள் இல்லை</div>';
+    }
+  }
+
+  // Unified Dashboard Orchestrator
   function renderPersonalizedDashboard() {
     const cat = store.getBusinessCategory();
-    const meta = getCategoryMeta(cat);
-    const shopName = store.state.settings.shopName || 'வணிகம்';
+    
+    // Set category styling class on body
+    document.body.className = `cat-${cat}`;
 
-    // 1. Update Welcome Banner
-    const badgeIcon = document.getElementById('dashCatBadgeIcon');
-    const badgeText = document.getElementById('dashCatBadgeText');
-    const welcomeTitle = document.getElementById('dashWelcomeTitle');
-    const welcomeSub = document.getElementById('dashWelcomeSubtitle');
+    // Hide all 4 category experiences
+    ['dashExpRetail', 'dashExpStreet', 'dashExpWholesale', 'dashExpService'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('active');
+      if (el) el.style.display = 'none';
+    });
 
-    if (badgeIcon) badgeIcon.textContent = meta.icon;
-    if (badgeText) badgeText.textContent = meta.title;
-    if (welcomeTitle) welcomeTitle.textContent = `வணக்கம், ${shopName}! 👋`;
-    if (welcomeSub) welcomeSub.textContent = meta.desc;
+    // Show only the selected category experience
+    const catMap = {
+      retail_grocery: 'dashExpRetail',
+      roadside_street: 'dashExpStreet',
+      market_wholesale: 'dashExpWholesale',
+      service_business: 'dashExpService'
+    };
 
-    // 2. Update Header Category Pill
-    const headIcon = document.getElementById('headerCatIcon');
-    const headLabel = document.getElementById('headerCatLabel');
-    const headBadge = document.getElementById('headerCatBadge');
-    if (headIcon) headIcon.textContent = meta.icon;
-    if (headLabel) headLabel.textContent = meta.title.split(' ')[0];
-    if (headBadge) headBadge.textContent = meta.badge;
+    const targetId = catMap[cat] || 'dashExpRetail';
+    const targetEl = document.getElementById(targetId);
+    if (targetEl) {
+      targetEl.classList.add('active');
+      targetEl.style.display = 'block';
+    }
 
-    // 3. Render 4 Category-Specific KPI Metric Cards
-    const m = store.getCategoryMetrics(cat);
-    const metricsGrid = document.getElementById('dashMetricsGrid');
-    if (metricsGrid) {
-      if (cat === 'roadside_street') {
-        metricsGrid.innerHTML = `
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">இன்றைய மொத்த விற்பனை</span>
-              <div class="metric-icon-wrap teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.todaySales.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.todaySalesCount} ஆர்டர்கள் இன்று</div>
-          </div>
+    // Call specialized category renderer
+    if (cat === 'roadside_street') {
+      renderStreetCounterDashboard();
+    } else if (cat === 'market_wholesale') {
+      renderWholesaleERPDashboard();
+    } else if (cat === 'service_business') {
+      renderServiceCRMDashboard();
+    } else {
+      renderRetailPOSDashboard();
+    }
 
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">ரொக்கப் பணம் (Cash)</span>
-              <div class="metric-icon-wrap cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div>
-            </div>
-            <div class="metric-value" style="color:var(--cyan-700);">₹${m.cashCollected.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">கல்லாப் பெட்டி ரொக்கம்</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">UPI / QR வசூல் (Digital)</span>
-              <div class="metric-icon-wrap indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="14" height="20" x="5" y="2" rx="2"/><line x1="12" x2="12" y1="18" y2="18"/></svg></div>
-            </div>
-            <div class="metric-value" style="color:var(--indigo-600);">₹${m.upiCollections.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">வங்கிக்கு நேரடி வரவு</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">இன்றைய லாபம் & செலவு</span>
-              <div class="metric-icon-wrap ${m.estimatedProfit >= 0 ? 'teal' : 'coral'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-            </div>
-            <div class="metric-value" style="color:${m.estimatedProfit >= 0 ? 'var(--teal-600)' : 'var(--coral-500)'};">₹${m.estimatedProfit.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">செலவு: ₹${m.todayExpenses.toLocaleString('en-IN')} | கடன் பாக்கி: ₹${m.pendingUdhaar.toLocaleString('en-IN')}</div>
-          </div>
-        `;
-      } else if (cat === 'market_wholesale') {
-        metricsGrid.innerHTML = `
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">மொத்த வியாபார விற்பனை</span>
-              <div class="metric-icon-wrap teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.wholesaleSales.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.bulkOrdersCount} மொத்த ஆர்டர்கள் பதிவு</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">லாரி டிஸ்பாட்ச் & பார்சல்கள்</span>
-              <div class="metric-icon-wrap cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="16" height="13" x="1" y="3" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
-            </div>
-            <div class="metric-value">${m.activeDispatches} லாரிகள் வழியில்</div>
-            <div class="metric-footer">மொத்தம் ${m.bulkOrdersCount} பார்சல் அனுப்பப்பட்டது</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">கையிருப்பு சரக்கு (Multi-Units)</span>
-              <div class="metric-icon-wrap amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg></div>
-            </div>
-            <div class="metric-value" style="font-size:1.25rem;">${m.totalBags} மூட்டைகள் / கூடை</div>
-            <div class="metric-footer">மண்டி இருப்பு & சேதாரம் 15kg</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">வரவேண்டிய வசூல் & சப்ளையர் பாக்கி</span>
-              <div class="metric-icon-wrap coral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.pendingUdhaar.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">சப்ளையர் கொடுக்கவேண்டியது: ₹${m.supplierDues.toLocaleString('en-IN')}</div>
-          </div>
-        `;
-      } else if (cat === 'service_business') {
-        metricsGrid.innerHTML = `
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">இன்றைய சேவை வருவாய்</span>
-              <div class="metric-icon-wrap teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.serviceRevenue.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.todaySalesCount} வாடிக்கையாளர் வசூல்</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">செயலில் உள்ள வேலைகள் (Active)</span>
-              <div class="metric-icon-wrap indigo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-            </div>
-            <div class="metric-value">${m.activeOrders} வேலைகள் நடக்கிறது</div>
-            <div class="metric-footer">தையல் / பழுதுபார்ப்பு பணிகள்</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">டெலிவரிக்கு தயாரான வேலைகள்</span>
-              <div class="metric-icon-wrap cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg></div>
-            </div>
-            <div class="metric-value" style="color:var(--teal-600);">${m.completedToday} சேவைகள் தயார்</div>
-            <div class="metric-footer">வாடிக்கையாளர் பெற்றுக்கொள்ளலாம்</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">முன்பணம் & மீதி பாக்கி</span>
-              <div class="metric-icon-wrap amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.totalAdvances.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">டெலிவரியின்போது வசூலிக்க: ₹${m.totalBalances.toLocaleString('en-IN')}</div>
-          </div>
-        `;
-      } else {
-        // Retail & Grocery
-        metricsGrid.innerHTML = `
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">இன்றைய விற்பனை</span>
-              <div class="metric-icon-wrap teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.todaySales.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.todaySalesCount} விற்பனைகள் இன்று</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">இன்றைய செலவு</span>
-              <div class="metric-icon-wrap coral"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.todayExpenses.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.todayExpensesCount} செலவுகள் இன்று</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">மதிப்பிடப்பட்ட லாபம்</span>
-              <div class="metric-icon-wrap cyan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-            </div>
-            <div class="metric-value" style="color:${m.estimatedProfit >= 0 ? 'var(--teal-600)' : 'var(--coral-500)'};">₹${m.estimatedProfit.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">விற்பனை - செலவுகள்</div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title">வரவேண்டிய கடன் பாக்கி (Udhaar)</span>
-              <div class="metric-icon-wrap amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
-            </div>
-            <div class="metric-value">₹${m.pendingUdhaar.toLocaleString('en-IN')}</div>
-            <div class="metric-footer">${m.lowStockCount > 0 ? `<span style="color:var(--coral-500); font-weight:700;">⚠️ ${m.lowStockCount} பொருட்கள் குறைந்த இருப்பு</span>` : `${m.totalInventoryCount} சரக்கு வகைகள் இருப்பு`}</div>
-          </div>
-        `;
+    // Adapt Sidebar Navigation labels per category persona
+    const navLabels = {
+      retail_grocery: {
+        dashboard: '🏪 POS கவுண்டர் (POS)',
+        sales: '🛒 சில்லறை விற்பனை',
+        expenses: '💸 கடை செலவுகள்',
+        customers: '👥 கிரானா खाता (Udhaar)',
+        scanner: '📷 பில் & பார்கோடு (OCR)'
+      },
+      roadside_street: {
+        dashboard: '⚡ 1-டேப் கவுண்டர் (Cockpit)',
+        sales: '💰 ரொக்கம் & UPI வசூல்',
+        expenses: '🥛 பால் & மூலப்பொருள்',
+        customers: '📝 வாடிக்கையாளர் கடன்',
+        closing: '🌙 அன்றாட கல்லா முடிவு'
+      },
+      market_wholesale: {
+        dashboard: '📦 மண்டி டெர்மினல் (ERP)',
+        sales: '🚛 மொத்த ஆர்டர்கள் (Bulk)',
+        expenses: '🚚 லாரி & கூலி செலவு',
+        customers: '📑 வியாபாரி கணக்கு (Khata)',
+        closing: '⚖️ மண்டி இருப்பு முடிவு'
+      },
+      service_business: {
+        dashboard: '🛠️ வேலை போர்டு (Kanban)',
+        sales: '🧵 பணி முன்பணம் & வசூல்',
+        expenses: '✂️ உதிரிபாகங்கள் செலவு',
+        customers: '👤 வாடிக்கையாளர் டைரி',
+        closing: '📋 தினசரி வேலை முடிவு'
       }
-    }
+    };
 
-    // 4. Render Category-Specific Quick Actions
-    const qaGrid = document.getElementById('dashQuickActionsGrid');
-    if (qaGrid) {
-      if (cat === 'roadside_street') {
-        qaGrid.innerHTML = `
-          <button class="quick-action-btn" onclick="document.getElementById('addSaleModal').classList.add('active')">
-            <div class="qa-icon-wrap teal">⚡</div>
-            <div><div class="qa-title">+ அதிவேக விற்பனை</div><div class="qa-sub">1-Tap Quick Sale</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="window.kuralApp.triggerQuickStreetPreset(30, 'upi')">
-            <div class="qa-icon-wrap indigo">📱</div>
-            <div><div class="qa-title">+ ₹30 UPI வசூல்</div><div class="qa-sub">Instant QR Credit</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addExpenseModal').classList.add('active')">
-            <div class="qa-icon-wrap coral">💸</div>
-            <div><div class="qa-title">+ புதிய செலவு</div><div class="qa-sub">Milk / Gas / Snacks</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('modalAddMenuItem').classList.add('active')">
-            <div class="qa-icon-wrap amber">☕</div>
-            <div><div class="qa-title">+ மெனு உணவு கூட்டு</div><div class="qa-sub">Add Menu Item</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addCustomerModal').classList.add('active')">
-            <div class="qa-icon-wrap cyan">👤</div>
-            <div><div class="qa-title">+ கஸ்டமர் खाता (கடன்)</div><div class="qa-sub">Customer Khata</div></div>
-          </button>
-        `;
-      } else if (cat === 'market_wholesale') {
-        qaGrid.innerHTML = `
-          <button class="quick-action-btn" onclick="document.getElementById('modalAddWholesaleOrder').classList.add('active')">
-            <div class="qa-icon-wrap teal">📦</div>
-            <div><div class="qa-title">+ மொத்த ஆர்டர்</div><div class="qa-sub">Create Bulk Order</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('dashCategoryWidgetCard').scrollIntoView({behavior:'smooth'})">
-            <div class="qa-icon-wrap cyan">🚚</div>
-            <div><div class="qa-title">லாரி டிஸ்பாட்ச்</div><div class="qa-sub">Track Dispatches</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addExpenseModal').classList.add('active')">
-            <div class="qa-icon-wrap coral">📑</div>
-            <div><div class="qa-title">+ கொள்முதல் பதிவு</div><div class="qa-sub">Record Purchase</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('modalAddProduct').classList.add('active')">
-            <div class="qa-icon-wrap amber">⚖️</div>
-            <div><div class="qa-title">சரக்கு இருப்பு / சேதாரம்</div><div class="qa-sub">Update Multi-Unit Stock</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="switchView('scanner')">
-            <div class="qa-icon-wrap indigo">📷</div>
-            <div><div class="qa-title">கொள்முதல் பில் ஸ்கேன்</div><div class="qa-sub">OCR Purchase Invoice</div></div>
-          </button>
-        `;
-      } else if (cat === 'service_business') {
-        qaGrid.innerHTML = `
-          <button class="quick-action-btn" onclick="document.getElementById('modalAddServiceOrder').classList.add('active')">
-            <div class="qa-icon-wrap teal">🛠️</div>
-            <div><div class="qa-title">+ புதிய வேலை கார்டு</div><div class="qa-sub">Create Customer Job</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addSaleModal').classList.add('active')">
-            <div class="qa-icon-wrap indigo">💰</div>
-            <div><div class="qa-title">+ முன்பணம் பதிவு</div><div class="qa-sub">Record Job Advance</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('dashCategoryWidgetCard').scrollIntoView({behavior:'smooth'})">
-            <div class="qa-icon-wrap cyan">✅</div>
-            <div><div class="qa-title">வேலை நிலையை மாற்று</div><div class="qa-sub">Mark Work Completed</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('settleUdhaarModal').classList.add('active')">
-            <div class="qa-icon-wrap amber">💳</div>
-            <div><div class="qa-title">மீதி பாக்கி வசூல்</div><div class="qa-sub">Collect Final Balance</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addExpenseModal').classList.add('active')">
-            <div class="qa-icon-wrap coral">✂️</div>
-            <div><div class="qa-title">+ மூலப்பொருள் செலவு</div><div class="qa-sub">Parts / Thread / Spares</div></div>
-          </button>
-        `;
-      } else {
-        // Retail & Grocery
-        qaGrid.innerHTML = `
-          <button class="quick-action-btn" onclick="document.getElementById('addSaleModal').classList.add('active')">
-            <div class="qa-icon-wrap teal">🛒</div>
-            <div><div class="qa-title">+ புதிய விற்பனை</div><div class="qa-sub">Add Sale (Cash/UPI)</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addExpenseModal').classList.add('active')">
-            <div class="qa-icon-wrap coral">💸</div>
-            <div><div class="qa-title">+ புதிய செலவு</div><div class="qa-sub">Add Shop Expense</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('modalAddProduct').classList.add('active')">
-            <div class="qa-icon-wrap amber">📦</div>
-            <div><div class="qa-title">+ சரக்கு / பொருள் கூட்டு</div><div class="qa-sub">Add Stock & Min Alerts</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="document.getElementById('addCustomerModal').classList.add('active')">
-            <div class="qa-icon-wrap cyan">👤</div>
-            <div><div class="qa-title">+ வாடிக்கையாளர் கடன்</div><div class="qa-sub">Record Customer Udhaar</div></div>
-          </button>
-          <button class="quick-action-btn" onclick="switchView('scanner')">
-            <div class="qa-icon-wrap indigo">📷</div>
-            <div><div class="qa-title">பில் ஸ்கேனர் (OCR)</div><div class="qa-sub">Scan Supplier Invoice</div></div>
-          </button>
-        `;
-      }
-    }
+    const curLabels = navLabels[cat] || navLabels.retail_grocery;
+    Object.keys(curLabels).forEach(viewKey => {
+      const btnSpan = document.querySelector(`.sidebar-nav .nav-item[data-view="${viewKey}"] span`);
+      if (btnSpan) btnSpan.textContent = curLabels[viewKey];
+    });
 
-    // 5. Render Dedicated Category Interactive Feature Widget
-    const widgetArea = document.getElementById('dashCategoryWidgetArea');
-    if (widgetArea) {
-      if (cat === 'roadside_street') {
-        const items = store.state.menuItems || [];
-        widgetArea.innerHTML = `
-          <div class="street-register-box">
-            <div class="street-reg-top">
-              <div>
-                <div style="font-size:1.2rem; font-weight:900; color:#FFFFFF;">⚡ 1-டேப் அதிவேக விற்பனை கவுண்ட்டர்</div>
-                <div style="font-size:0.8rem; color:#94A3B8;">தொகையை கிளிக் செய்தவுடன் உடனே விற்பனை பதிவாகிவிடும்</div>
-              </div>
-              <div class="street-mode-toggle" id="streetPaymentModeToggle">
-                <button class="mode-pill active" data-mode="cash">💵 ரொக்கம் (Cash)</button>
-                <button class="mode-pill" data-mode="upi">📱 UPI / QR</button>
-              </div>
-            </div>
-
-            <div class="street-presets-grid">
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(10)"><span class="amt">₹10</span><span class="label">டீ / டீக்கடை</span></button>
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(15)"><span class="amt">₹15</span><span class="label">காபி</span></button>
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(20)"><span class="amt">₹20</span><span class="label">சமோசா</span></button>
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(30)"><span class="amt">₹30</span><span class="label">பன் பட்டர்</span></button>
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(50)"><span class="amt">₹50</span><span class="label">ஜூஸ் / சிற்றுண்டி</span></button>
-              <button class="preset-chip-btn" onclick="window.kuralApp.triggerQuickStreetPreset(100)"><span class="amt">₹100</span><span class="label">பெரிய பார்சல்</span></button>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:0.85rem; font-weight:800; color:#E2E8F0;">
-              <span>🔥 இன்றைய மெனு விற்பனை எண்ணிக்கை:</span>
-              <button class="action-btn secondary" style="padding:4px 10px; font-size:0.75rem;" onclick="document.getElementById('modalAddMenuItem').classList.add('active')">+ மெனு கூட்டு</button>
-            </div>
-
-            <div class="street-menu-counters-grid">
-              ${items.map(m => `
-                <div class="menu-counter-card">
-                  <span class="name">${escapeHtml(m.name)}</span>
-                  <span class="cnt">${m.todayCount || 0} விற்றது</span>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-
-        document.querySelectorAll('#streetPaymentModeToggle .mode-pill').forEach(pill => {
-          pill.addEventListener('click', () => {
-            document.querySelectorAll('#streetPaymentModeToggle .mode-pill').forEach(p => p.classList.remove('active'));
-            pill.classList.add('active');
-          });
-        });
-
-      } else if (cat === 'market_wholesale') {
-        const orders = store.state.wholesaleOrders || [];
-        widgetArea.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <div>
-              <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900);">📦 சந்தை மொத்த ஆர்டர்கள் & லாரி டிஸ்பாட்ச் (Wholesale Orders)</h3>
-              <span class="card-subtitle">அளவு, அலகுகள் (மூட்டை, கூடை, பெட்டி) மற்றும் லாரி டிஸ்பாட்ச் நிலவரம்</span>
-            </div>
-            <button class="action-btn teal" onclick="document.getElementById('modalAddWholesaleOrder').classList.add('active')">+ புதிய மொத்த ஆர்டர்</button>
-          </div>
-
-          <div class="table-responsive">
-            <table class="kural-table">
-              <thead>
-                <tr>
-                  <th>ஆர்டர் ID</th>
-                  <th>வியாபாரி / மண்டி பெயர்</th>
-                  <th>சரக்கு விபரம்</th>
-                  <th>அளவு & அலகு</th>
-                  <th>மொத்த தொகை (₹)</th>
-                  <th>டிஸ்பாட்ச் நிலை</th>
-                  <th>கட்டண நிலை</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${orders.map(o => `
-                  <tr>
-                    <td><strong>#${escapeHtml(o.id)}</strong></td>
-                    <td><strong>${escapeHtml(o.partyName)}</strong><div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(o.vehicleNo || 'Self')}</div></td>
-                    <td>${escapeHtml(o.item)}</td>
-                    <td><span class="badge clear" style="font-weight:800;">${o.qty} ${o.unit}</span></td>
-                    <td style="font-weight:800; color:var(--teal-600);">₹${(o.totalAmount || 0).toLocaleString('en-IN')}<div style="font-size:0.72rem; color:${o.balance > 0 ? 'var(--coral-500)' : 'var(--teal-700)'};">${o.balance > 0 ? `பாக்கி: ₹${o.balance}` : 'முழுவதும் வரவு'}</div></td>
-                    <td>
-                      <select class="form-select" style="padding:4px 8px; font-size:0.75rem; border-radius:6px;" onchange="window.kuralApp.changeWholesaleStatus('${o.id}', this.value)">
-                        <option value="In Transit" ${o.dispatchStatus === 'In Transit' ? 'selected' : ''}>🚚 வழியில் (In Transit)</option>
-                        <option value="Pending Dispatch" ${o.dispatchStatus === 'Pending Dispatch' ? 'selected' : ''}>⏳ தயார் (Pending)</option>
-                        <option value="Delivered" ${o.dispatchStatus === 'Delivered' ? 'selected' : ''}>✅ டெலிவரி (Delivered)</option>
-                      </select>
-                    </td>
-                    <td>
-                      <span class="badge ${o.paymentStatus === 'Paid' ? 'clear' : (o.paymentStatus === 'Partial' ? 'amber' : 'credit')}">${o.paymentStatus}</span>
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-      } else if (cat === 'service_business') {
-        const orders = store.state.serviceOrders || [];
-        widgetArea.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <div>
-              <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900);">🛠️ வாடிக்கையாளர் வேலை கார்டுகள் (Live Service Job Cards)</h3>
-              <span class="card-subtitle">தையல், பழுதுபார்ப்பு பணிகள், முன்பணம் மற்றும் குறித்த நேரத்தில் டெலிவரி</span>
-            </div>
-            <button class="action-btn teal" onclick="document.getElementById('modalAddServiceOrder').classList.add('active')">+ புதிய வேலை கார்டு</button>
-          </div>
-
-          <div class="service-jobs-grid">
-            ${orders.map(o => `
-              <div class="service-job-card ${o.status === 'Ready' ? 'ready' : (o.status === 'Delivered' ? 'delivered' : '')}">
-                <div class="sjob-header">
-                  <div>
-                    <div class="sjob-cust-name">${escapeHtml(o.customerName)}</div>
-                    <div class="sjob-phone">${escapeHtml(o.phone || '-')}</div>
-                  </div>
-                  <span class="badge ${o.status === 'Ready' ? 'clear' : (o.status === 'In Progress' ? 'amber' : (o.status === 'Delivered' ? 'clear' : 'credit'))}">${o.status}</span>
-                </div>
-                <div class="sjob-desc">🧵 ${escapeHtml(o.serviceType)}</div>
-                <div class="sjob-amounts">
-                  <div>கட்டணம்: <strong>₹${o.charge}</strong></div>
-                  <div>முன்பணம்: <strong style="color:var(--teal-600);">₹${o.advance}</strong></div>
-                  <div>மீதி: <strong style="color:var(--coral-500);">₹${o.balance}</strong></div>
-                </div>
-                <div class="sjob-actions">
-                  ${o.status !== 'Ready' && o.status !== 'Delivered' ? `
-                    <button class="action-btn teal" onclick="window.kuralApp.changeServiceStatus('${o.id}', 'Ready')">✅ தயார் (Ready)</button>
-                  ` : ''}
-                  ${o.status === 'Ready' ? `
-                    <button class="action-btn primary" onclick="window.kuralApp.deliverServiceJob('${o.id}')">📦 டெலிவரி செய் & வசூலி</button>
-                  ` : ''}
-                  ${o.status === 'Delivered' ? `
-                    <span style="font-size:0.75rem; color:var(--teal-600); font-weight:800; text-align:center; width:100%;">வேலை முடிந்து ஒப்படைக்கப்பட்டது ✓</span>
-                  ` : ''}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else {
-        // Retail & Grocery
-        const inv = store.state.inventory || [];
-        const lowStock = store.getLowStockItems();
-        widgetArea.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <div>
-              <h3 style="font-size:1.15rem; font-weight:800; color:var(--navy-900);">📦 சரக்கு கையிருப்பு & குறைந்த இருப்பு எச்சரிக்கைகள் (Inventory & Stock)</h3>
-              <span class="card-subtitle">${lowStock.length > 0 ? `<span style="color:var(--coral-600); font-weight:800;">⚠️ ${lowStock.length} பொருட்கள் குறைந்த இருப்பில் உள்ளன</span>` : 'அனைத்துப் பொருட்களும் போதுமான இருப்பில் உள்ளன'}</span>
-            </div>
-            <button class="action-btn teal" onclick="document.getElementById('modalAddProduct').classList.add('active')">+ புதிய சரக்கு / பொருள்</button>
-          </div>
-
-          <div class="table-responsive">
-            <table class="kural-table">
-              <thead>
-                <tr>
-                  <th>பொருள் பெயர்</th>
-                  <th>பிரிவு</th>
-                  <th>இருப்பு & அலகு</th>
-                  <th>விற்பனை விலை (₹)</th>
-                  <th>நிலை (Status)</th>
-                  <th>கொள்முதல் சப்ளையர்</th>
-                  <th>செயல்</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${inv.map(item => {
-                  const isLow = (item.stock || 0) <= (item.minStock || 5);
-                  return `
-                    <tr>
-                      <td><strong>${escapeHtml(item.name)}</strong></td>
-                      <td><span class="badge clear">${item.category}</span></td>
-                      <td style="font-weight:800; font-size:1rem; color:${isLow ? 'var(--coral-500)' : 'var(--navy-900)'};">${item.stock} ${item.unit}</td>
-                      <td style="font-weight:800; color:var(--teal-600);">₹${item.sellingPrice}</td>
-                      <td>
-                        ${isLow ? `<span class="retail-stock-badge-low">⚠️ இருப்பு குறைவு (Low)</span>` : `<span class="badge clear">போதுமானது</span>`}
-                      </td>
-                      <td style="font-size:0.8rem; color:var(--text-secondary);">${escapeHtml(item.supplier || 'Local')}</td>
-                      <td>
-                        <button class="btn-quick-restock" onclick="window.kuralApp.restockItem('${item.id}', 10)">+10 சேர்</button>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
-      }
-    }
-
-    // 6. Voice Prompt Chips Tailored to Category
-    const sampleChips = document.getElementById('heroVoiceSampleChips');
-    if (sampleChips) {
-      const SAMPLES = {
-        retail_grocery: [
-          'இன்று ₹2000 அரிசி & எண்ணெய் விற்பனை',
-          'ரமேஷ் அண்ணன் ₹500 உதார் கடன்',
-          'பால் வாங்க ₹250 செலவானது',
-          'குறைந்த இருப்பு பொருட்களைக் காட்டு'
-        ],
-        roadside_street: [
-          '₹20 டீ ரொக்கம் விற்பனை',
-          'டீ மற்றும் சமோசா ₹45 UPI பெற்றேன்',
-          'பால் பாக்கெட்டுகள் வாங்க ₹250 செலவு',
-          'இன்றைய ரொக்கம் மற்றும் UPI வசூல் காட்டு'
-        ],
-        market_wholesale: [
-          'திருச்சி மண்டிக்கு 50 மூட்டை வெங்காயம் ₹60,000 விற்றது',
-          'லாரி வாடகை செலவு ₹2500 பதிவு செய்',
-          'கோயம்பேடு தக்காளி 35 கூடை டெலிவரி ஆனது',
-          'சப்ளையர் பாக்கி தொகை எவ்வளவு?'
-        ],
-        service_business: [
-          'லக்ஷ்மி பிளவுஸ் தையல் முன்பணம் ₹800 வரவு வை',
-          'கார்த்திக் ராஜா போன் டிஸ்பிளே வேலை முடிந்தது',
-          'தையல் நூல் மற்றும் ஊசி ₹350 செலவு',
-          'டெலிவரிக்கு தயாரான வேலைகளைக் காட்டு'
-        ]
-      };
-
-      const list = SAMPLES[cat] || SAMPLES.retail_grocery;
-      sampleChips.innerHTML = '';
-      list.forEach(sample => {
-        const chip = document.createElement('button');
-        chip.className = 'sample-chip';
-        chip.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>"${sample}"</span>`;
-        chip.addEventListener('click', () => openVoiceModalAndSimulate(sample));
-        sampleChips.appendChild(chip);
-      });
-    }
-
-    // 7. Render Recent Transactions Table
-    const recentBody = document.getElementById('dashRecentTableBody');
-    if (recentBody) {
-      recentBody.innerHTML = '';
-      const recentSales = store.state.sales.slice(0, 5);
-      if (recentSales.length === 0) {
-        recentBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">${TRANSLATIONS[currentLang]?.sales?.noRecords || 'No records'}</td></tr>`;
-      } else {
-        recentSales.forEach(s => {
-          const tr = document.createElement('tr');
-          const d = new Date(s.timestamp);
-          const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-
-          tr.innerHTML = `
-            <td><div style="font-weight:600;">${timeStr}</div><div style="font-size:0.75rem; color:var(--text-muted);">${dateStr}</div></td>
-            <td><strong>${escapeHtml(s.item)}</strong>${s.customer ? `<div style="font-size:0.75rem; color:var(--text-secondary);">${escapeHtml(s.customer)}</div>` : ''}</td>
-            <td><span class="badge ${s.paymentMode}">${s.paymentMode.toUpperCase()}</span></td>
-            <td style="font-weight:800; color:var(--teal-600);">₹${s.amount.toLocaleString('en-IN')}</td>
-            <td>
-              <button class="action-btn secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="window.kuralApp.deleteSale('${s.id}')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-              </button>
-            </td>
-          `;
-          recentBody.appendChild(tr);
-        });
-      }
-    }
-
-    // Reports P&L summary sync
-    const repSales = document.getElementById('repTotalSales');
-    const repExp = document.getElementById('repTotalExpenses');
-    const repProfit = document.getElementById('repNetProfit');
-    const repUdhaar = document.getElementById('repPendingUdhaar');
-    const allSalesSum = store.state.sales.reduce((a, b) => a + b.amount, 0);
-    const allExpSum = store.state.expenses.reduce((a, b) => a + b.amount, 0);
-
-    if (repSales) repSales.textContent = `₹${allSalesSum.toLocaleString('en-IN')}`;
-    if (repExp) repExp.textContent = `- ₹${allExpSum.toLocaleString('en-IN')}`;
-    if (repProfit) {
-      const net = allSalesSum - allExpSum;
-      repProfit.textContent = `₹${net.toLocaleString('en-IN')}`;
-      repProfit.style.color = net >= 0 ? 'var(--teal-600)' : 'var(--coral-500)';
-    }
-    if (repUdhaar) repUdhaar.textContent = `₹${m.pendingUdhaar.toLocaleString('en-IN')}`;
+    // Render Recent Transactions (used in common views)
+    renderRecentTransactions();
   }
 
   function renderSalesTable() {
@@ -1852,6 +1766,141 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`₹${amt} (${mode.toUpperCase()}) விற்பனை வெற்றிகரமாக பதிவானது! ⚡`);
     });
 
+    // F. Retail POS Event Listeners
+    document.querySelectorAll('#posCategoryPills .pos-cat-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#posCategoryPills .pos-cat-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        renderPosCatalogGrid(pill.getAttribute('data-filter') || 'all');
+      });
+    });
+
+    document.getElementById('posProductSearchInput')?.addEventListener('input', () => {
+      const activePill = document.querySelector('#posCategoryPills .pos-cat-pill.active');
+      renderPosCatalogGrid(activePill ? activePill.getAttribute('data-filter') : 'all');
+    });
+
+    document.getElementById('posBtnClearCart')?.addEventListener('click', () => {
+      if (activePosCart.length > 0) {
+        activePosCart = [];
+        renderPosCart();
+        showToast('நடப்பு பில் அழிக்கப்பட்டது');
+      }
+    });
+
+    document.querySelectorAll('.pos-pay-modes .pos-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pos-pay-modes .pos-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('posBtnCheckout')?.addEventListener('click', () => {
+      if (activePosCart.length === 0) {
+        showToast('பில்லில் எந்தப் பொருட்களும் இல்லை!');
+        return;
+      }
+
+      const activeModeBtn = document.querySelector('.pos-pay-modes .pos-mode-btn.active');
+      const mode = (activeModeBtn && activeModeBtn.getAttribute('data-mode')) || 'cash';
+      const custName = document.getElementById('posCustomerSelect')?.value || 'வாடிக்கையாளர்';
+
+      let total = 0;
+      const itemsSummary = activePosCart.map(ci => {
+        total += ci.price * ci.qty;
+        // Decrement stock
+        const invItem = (store.state.inventory || []).find(i => i.id === ci.id);
+        if (invItem) {
+          invItem.stock = Math.max(0, (invItem.stock || 0) - ci.qty);
+        }
+        return `${ci.name} (${ci.qty} ${ci.unit})`;
+      }).join(', ');
+
+      store.addSale({
+        amount: total,
+        item: `POS: ${itemsSummary}`,
+        paymentMode: mode,
+        customer: custName
+      });
+
+      activePosCart = [];
+      renderPosCart();
+      renderRetailInventoryTable();
+      renderRetailPOSDashboard();
+      showToast(`₹${total.toLocaleString('en-IN')} பில் வெற்றிகரமாக முடிக்கப்பட்டு அச்சிடப்பட்டது! 🧾`);
+    });
+
+    document.getElementById('posBtnNewProduct')?.addEventListener('click', () => {
+      document.getElementById('modalAddProduct')?.classList.add('active');
+    });
+    document.getElementById('retailBtnAddStockModal')?.addEventListener('click', () => {
+      document.getElementById('modalAddProduct')?.classList.add('active');
+    });
+    document.getElementById('retailBtnScanBill')?.addEventListener('click', () => {
+      switchView('scanner');
+    });
+
+    // G. Street Cockpit Presets & Fast Actions
+    document.querySelectorAll('#streetFastPayToggle .street-switch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#streetFastPayToggle .street-switch-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.street-presets-matrix .street-preset-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const val = parseFloat(tile.getAttribute('data-val')) || 0;
+        const activePill = document.querySelector('#streetFastPayToggle .street-switch-btn.active');
+        const mode = (activePill && activePill.getAttribute('data-mode')) || 'cash';
+
+        store.quickStreetSale(val, mode, `உடனடி விற்பனை ₹${val}`);
+        renderPersonalizedDashboard();
+        showToast(`₹${val} (${mode.toUpperCase()}) விற்பனை பதிவானது! ⚡`);
+      });
+    });
+
+    document.getElementById('streetBtnRecordCustom')?.addEventListener('click', () => {
+      const inp = document.getElementById('streetCustomAmtInp');
+      const val = parseFloat(inp?.value) || 0;
+      if (val <= 0) {
+        showToast('செல்லுபடியாகும் தொகையை உள்ளிடவும்');
+        return;
+      }
+
+      const activePill = document.querySelector('#streetFastPayToggle .street-switch-btn.active');
+      const mode = (activePill && activePill.getAttribute('data-mode')) || 'cash';
+
+      store.quickStreetSale(val, mode, `கவுண்டர் விற்பனை ₹${val}`);
+      inp.value = '';
+      renderPersonalizedDashboard();
+      showToast(`₹${val} (${mode.toUpperCase()}) விற்பனை பதிவானது! ⚡`);
+    });
+
+    document.getElementById('streetBtnAddMenuItemModal')?.addEventListener('click', () => {
+      document.getElementById('modalAddMenuItem')?.classList.add('active');
+    });
+
+    document.getElementById('streetMicPulseBtn')?.addEventListener('click', () => {
+      openVoiceModalAndSimulate('ஒரு டீ மற்றும் சமோசா ₹25 கேஷ்');
+    });
+    document.getElementById('streetBtnVoiceTap')?.addEventListener('click', () => {
+      openVoiceModalAndSimulate('ஒரு டீ மற்றும் சமோசா ₹25 கேஷ்');
+    });
+
+    // H. Wholesale Shortcuts
+    document.getElementById('wsBtnOpenBulkModal')?.addEventListener('click', () => {
+      document.getElementById('modalAddWholesaleOrder')?.classList.add('active');
+    });
+    document.getElementById('wsBtnRecordSupplierPay')?.addEventListener('click', () => {
+      document.getElementById('addExpenseModal')?.classList.add('active');
+    });
+
+    // I. Service CRM Shortcuts
+    document.getElementById('srvBtnNewOrderModal')?.addEventListener('click', () => {
+      document.getElementById('modalAddServiceOrder')?.classList.add('active');
+    });
+
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', () => {
       if (confirm('நிச்சயமாக வெளியேற விரும்புகிறீர்களா? (Logout)')) {
         auth.logout();
@@ -2653,6 +2702,64 @@ document.addEventListener('DOMContentLoaded', () => {
     },
 
     // 4-Category Specialized Helper Actions
+    openCategorySwitchModal: () => {
+      const activeCat = store.getBusinessCategory();
+      document.querySelectorAll('#modalSwitchCategory .category-choice-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('data-switch-cat') === activeCat);
+      });
+      document.getElementById('modalSwitchCategory')?.classList.add('active');
+    },
+
+    // A. Retail POS Cart Methods
+    posAddToCart: (productId) => {
+      const item = (store.state.inventory || []).find(i => i.id === productId);
+      if (!item) return;
+
+      const existing = activePosCart.find(ci => ci.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        activePosCart.push({
+          id: item.id,
+          name: item.name,
+          price: item.sellingPrice || 10,
+          unit: item.unit || 'Pkg',
+          qty: 1
+        });
+      }
+      renderPosCart();
+      showToast(`'${item.name}' பில்லில் சேர்க்கப்பட்டது 🛒`);
+    },
+
+    posCartQty: (idx, delta) => {
+      if (activePosCart[idx]) {
+        activePosCart[idx].qty += delta;
+        if (activePosCart[idx].qty <= 0) {
+          activePosCart.splice(idx, 1);
+        }
+      }
+      renderPosCart();
+    },
+
+    // B. Street Fast Actions
+    triggerStreetMenuItemSale: (name, price) => {
+      const activePill = document.querySelector('#streetFastPayToggle .street-switch-btn.active');
+      const mode = (activePill && activePill.getAttribute('data-mode')) || 'cash';
+      store.quickStreetSale(price, mode, name);
+      renderPersonalizedDashboard();
+      showToast(`1 ${name} (₹${price}) விற்பனை பதிவானது! ⚡`);
+    },
+
+    undoSale: (saleId) => {
+      const idx = (store.state.sales || []).findIndex(s => s.id === saleId);
+      if (idx !== -1) {
+        const removed = store.state.sales.splice(idx, 1)[0];
+        store.persist();
+        renderPersonalizedDashboard();
+        showToast(`விற்பனை (₹${removed.amount}) நீக்கப்பட்டது ↩`);
+      }
+    },
+
     triggerQuickStreetPreset: (amt, mode = 'cash') => {
       store.quickStreetSale(amt, mode, '1-டேப் உடனடி விற்பனை');
       renderPersonalizedDashboard();
