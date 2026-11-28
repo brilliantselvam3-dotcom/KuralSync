@@ -1311,6 +1311,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 7. Voice Interaction & Workflow
+  let lastVoiceAnswerText = '';
+
   function openVoiceModalAndListen() {
     const modal = document.getElementById('voiceModal');
     if (!modal) return;
@@ -1318,6 +1320,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Reset Voice Modal UI
     document.getElementById('voiceConfirmationCard').style.display = 'none';
+    document.getElementById('voiceAnswerCard').style.display = 'none';
     document.getElementById('voiceConfirmActions').style.display = 'none';
     document.getElementById('voiceRetryWrap').style.display = 'block';
     document.getElementById('voiceTranscriptBox').textContent = '...';
@@ -1342,6 +1345,7 @@ document.addEventListener('DOMContentLoaded', () => {
     modal.classList.add('active');
 
     document.getElementById('voiceConfirmationCard').style.display = 'none';
+    document.getElementById('voiceAnswerCard').style.display = 'none';
     document.getElementById('voiceConfirmActions').style.display = 'none';
     document.getElementById('voiceRetryWrap').style.display = 'block';
 
@@ -1381,63 +1385,140 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle final parsed speech result & intent extraction
   function handleFinalVoiceResult(finalText) {
     const t = TRANSLATIONS[currentLang];
-    const nlpResult = nlp.processVoiceInput(finalText, currentLang, store.state.customers);
+    const nlpResult = nlp.processVoiceInput(finalText, currentLang, store, store.state.customers);
 
     console.log('NLP Engine Extracted:', nlpResult);
 
-    if (!nlpResult.success) {
-      // Could not extract actionable financial transaction
-      document.getElementById('voiceStatusText').textContent = t.voice.notUnderstood;
-      showToast(t.voice.notUnderstood, 'error');
+    const confCard = document.getElementById('voiceConfirmationCard');
+    const answerCard = document.getElementById('voiceAnswerCard');
+    const actions = document.getElementById('voiceConfirmActions');
+    const retryWrap = document.getElementById('voiceRetryWrap');
+
+    if (!nlpResult || !nlpResult.success) {
+      if (confCard) confCard.style.display = 'none';
+      if (answerCard) answerCard.style.display = 'none';
+      if (actions) actions.style.display = 'none';
+      if (retryWrap) retryWrap.style.display = 'block';
+
+      const failMsg = nlpResult?.answerText || t.voice.notUnderstood;
+      document.getElementById('voiceStatusText').textContent = failMsg;
+      showToast(failMsg, 'error');
       
-      // Still log attempt in voice history
       store.addVoiceLog({
         transcript: finalText,
-        intent: nlpResult.intent,
-        extracted: nlpResult.entities,
-        confidence: nlpResult.confidence,
-        language: nlpResult.language,
+        intent: nlpResult?.intent || 'UNKNOWN',
+        extracted: nlpResult?.entities || {},
+        confidence: nlpResult?.confidence || 0,
+        language: nlpResult?.language || currentLang,
         status: 'UNCERTAIN'
       });
       renderVoiceHistoryTable();
       return;
     }
 
-    // If query report intent
-    if (nlpResult.intent === 'QUERY_REPORT') {
-      closeVoiceModal();
-      switchView('reports');
-      const responseVoice = t.voice.responses.reportShown;
-      showToast(responseVoice);
-      if (store.state.settings.voiceFeedback) {
-        speech.speak(responseVoice, t.locale, store.state.settings.voiceSpeed);
-      }
-      store.addVoiceLog({
-        transcript: finalText,
-        intent: 'QUERY_REPORT',
-        extracted: { query: 'reports' },
-        confidence: 96,
-        language: nlpResult.language,
-        status: 'SUCCESS'
-      });
-      renderVoiceHistoryTable();
+    // 1. FINANCIAL TRANSACTIONS (Requires explicit user confirmation)
+    if (nlpResult.type === 'TRANSACTION') {
+      activePendingVoiceTransaction = nlpResult;
+      displayVoiceConfirmationCard(nlpResult);
       return;
     }
 
-    // Display AI Extracted Confirmation Card ("Never save uncertain transactions without user confirmation")
-    activePendingVoiceTransaction = nlpResult;
-    displayVoiceConfirmationCard(nlpResult);
+    // 2. NAVIGATION COMMANDS
+    if (nlpResult.type === 'NAVIGATION') {
+      const answer = nlpResult.answerText;
+      lastVoiceAnswerText = answer;
+
+      if (confCard) confCard.style.display = 'none';
+      if (actions) actions.style.display = 'none';
+      if (retryWrap) retryWrap.style.display = 'block';
+
+      if (answerCard) {
+        answerCard.style.display = 'block';
+        const badge = document.getElementById('voiceAnswerBadge');
+        if (badge) badge.textContent = 'NAVIGATION';
+        const answerTextEl = document.getElementById('voiceAnswerText');
+        if (answerTextEl) answerTextEl.textContent = answer;
+        const confBadge = document.getElementById('voiceAnswerConfidenceBadge');
+        if (confBadge) confBadge.textContent = `${nlpResult.confidence || 98}%`;
+      }
+
+      document.getElementById('voiceStatusText').textContent = answer;
+      showToast(answer, 'info');
+
+      if (store.state.settings.voiceFeedback) {
+        speech.speak(answer, t.locale, store.state.settings.voiceSpeed);
+      }
+
+      store.addVoiceLog({
+        transcript: finalText,
+        intent: nlpResult.intent,
+        extracted: { targetView: nlpResult.targetView },
+        confidence: nlpResult.confidence || 98,
+        language: nlpResult.language || currentLang,
+        status: 'SUCCESS'
+      });
+      renderVoiceHistoryTable();
+
+      setTimeout(() => {
+        closeVoiceModal();
+        if (nlpResult.targetView) {
+          switchView(nlpResult.targetView);
+        }
+      }, 950);
+      return;
+    }
+
+    // 3. BUSINESS Q&A, ADVICE & CONVERSATIONAL ANSWERS
+    const answer = nlpResult.answerText;
+    lastVoiceAnswerText = answer;
+
+    if (confCard) confCard.style.display = 'none';
+    if (actions) actions.style.display = 'none';
+    if (retryWrap) retryWrap.style.display = 'block';
+
+    if (answerCard) {
+      answerCard.style.display = 'block';
+      const badge = document.getElementById('voiceAnswerBadge');
+      if (badge) {
+        if (nlpResult.type === 'ADVICE') badge.textContent = 'AI ADVICE';
+        else if (nlpResult.type === 'CONVERSATIONAL') badge.textContent = 'AI ASSISTANT';
+        else badge.textContent = 'BUSINESS INTELLIGENCE';
+      }
+      const answerTextEl = document.getElementById('voiceAnswerText');
+      if (answerTextEl) answerTextEl.textContent = answer;
+      const confBadge = document.getElementById('voiceAnswerConfidenceBadge');
+      if (confBadge) confBadge.textContent = `${nlpResult.confidence || 95}%`;
+    }
+
+    document.getElementById('voiceStatusText').textContent = t.voice.speaking || 'AI Assistant';
+
+    if (store.state.settings.voiceFeedback) {
+      speech.speak(answer, t.locale, store.state.settings.voiceSpeed);
+    }
+
+    store.addVoiceLog({
+      transcript: finalText,
+      intent: nlpResult.intent,
+      extracted: nlpResult.entities || { answer },
+      confidence: nlpResult.confidence || 95,
+      language: nlpResult.language || currentLang,
+      status: 'SUCCESS'
+    });
+    renderVoiceHistoryTable();
   }
 
   function displayVoiceConfirmationCard(result) {
     const t = TRANSLATIONS[currentLang];
     const card = document.getElementById('voiceConfirmationCard');
+    const answerCard = document.getElementById('voiceAnswerCard');
     const actions = document.getElementById('voiceConfirmActions');
     const retryWrap = document.getElementById('voiceRetryWrap');
 
+    if (answerCard) answerCard.style.display = 'none';
     if (!card) return;
     card.style.display = 'block';
     actions.style.display = 'flex';
+    retryWrap.style.display = 'none';
     retryWrap.style.display = 'none';
 
     document.getElementById('voiceStatusText').textContent = t.voice.confirmTitle;
@@ -1580,6 +1661,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnCancelVoiceTransaction')?.addEventListener('click', closeVoiceModal);
   document.getElementById('btnConfirmVoiceTransaction')?.addEventListener('click', commitVoiceTransaction);
   document.getElementById('btnVoiceSpeakAgain')?.addEventListener('click', openVoiceModalAndListen);
+  document.getElementById('btnVoiceReplayAnswer')?.addEventListener('click', () => {
+    if (lastVoiceAnswerText) {
+      const t = TRANSLATIONS[currentLang];
+      speech.speak(lastVoiceAnswerText, t.locale, store.state.settings.voiceSpeed);
+    }
+  });
 
   // 9. Language Selection Modal (All 13 Languages)
   function setupLanguageModal() {

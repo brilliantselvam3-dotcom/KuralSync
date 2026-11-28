@@ -1171,6 +1171,28 @@ canvas {
   border-radius: var(--radius-md);
 }
 
+/* AI Voice Interactive Answer Card */
+.voice-answer-card {
+  background: #FFFFFF;
+  color: var(--navy-900);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  text-align: left;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--teal-500);
+  position: relative;
+  animation: fadeIn 0.3s ease;
+}
+
+.voice-answer-text {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--navy-900);
+  font-weight: 600;
+  white-space: pre-line;
+}
+
 /* Language Selection Grid in Modal */
 .language-grid {
   display: grid;

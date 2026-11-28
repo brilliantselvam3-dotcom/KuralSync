@@ -1329,6 +1329,22 @@
       <p style="font-size:0.75rem; color:#64748B; margin-top:12px; font-style:italic;" data-i18n="ui.voiceSecurityNote">* Financial Safety: Transactions are saved only after your explicit confirmation.</p>
     </div>
 
+    <!-- AI Voice Interactive Answer Card (For all queries, advice & navigation) -->
+    <div class="voice-answer-card" id="voiceAnswerCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span class="badge upi" id="voiceAnswerBadge" style="font-weight:800; font-size:0.78rem;">AI ASSISTANT</span>
+        <button type="button" class="action-btn secondary" id="btnVoiceReplayAnswer" style="padding:4px 10px; font-size:0.75rem; color:#0B132B; background:#F1F5F9; border-color:#CBD5E1;" title="Listen again">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span data-i18n="closing.readAloud">மீண்டும் கேள்</span>
+        </button>
+      </div>
+      <div class="voice-answer-text" id="voiceAnswerText"></div>
+      <div style="margin-top:12px; font-size:0.75rem; color:#64748B; display:flex; justify-content:space-between; align-items:center;">
+        <span>🤖 KuralSync Voice Intelligence</span>
+        <span id="voiceAnswerConfidenceBadge" class="badge clear">100% Verified</span>
+      </div>
+    </div>
+
     <!-- Action Buttons -->
     <div class="confirmation-actions" id="voiceConfirmActions" style="display:none;">
       <button class="action-btn teal" id="btnConfirmVoiceTransaction">
