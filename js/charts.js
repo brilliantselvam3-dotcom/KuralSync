@@ -3,15 +3,22 @@ class KuralCharts {
   static setupRetinaCanvas(canvas) {
     if (!canvas) return null;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     
-    const width = rect.width || 360;
-    const height = rect.height || 220;
+    const width = Math.round(rect.width || canvas.parentElement?.clientWidth || 360);
+    const height = Math.round(rect.height || canvas.parentElement?.clientHeight || 220);
+    if (width <= 0 || height <= 0) return null;
+
     canvas.width = width * dpr;
     canvas.height = height * dpr;
-    ctx.resetTransform?.();
-    ctx.scale(dpr, dpr);
+    if (ctx.setTransform) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    } else {
+      ctx.resetTransform?.();
+      ctx.scale(dpr, dpr);
+    }
     return { ctx, width, height };
   }
 
@@ -32,7 +39,13 @@ class KuralCharts {
 
     ctx.clearRect(0, 0, width, height);
 
-    if (!trendData || trendData.length === 0) return;
+    if (!trendData || trendData.length === 0) {
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No weekly transaction trend yet', width / 2, height / 2);
+      return;
+    }
 
     let maxVal = 1000;
     trendData.forEach(d => {

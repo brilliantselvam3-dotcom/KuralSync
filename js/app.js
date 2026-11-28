@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nlp = new KuralAIEngine();
   
   let currentLang = store.state.settings.language || 'ta';
+  let t = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
   let activePendingVoiceTransaction = null;
   let activeSalesFilter = 'all';
   let activeReminderTone = 'polite';
@@ -42,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyLanguage(langCode) {
     if (!TRANSLATIONS[langCode]) langCode = 'ta';
     currentLang = langCode;
-    const t = TRANSLATIONS[langCode];
+    t = TRANSLATIONS[langCode] || TRANSLATIONS.ta;
 
     document.documentElement.lang = langCode;
     store.updateSettings({ language: langCode });
@@ -234,18 +235,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 5. Render Core UI Elements
   function renderAll() {
-    renderShopInfo();
-    renderDashboardMetrics();
-    renderDashboardAlertsBanner();
-    renderSalesTable();
-    renderExpensesTable();
-    renderCustomersGrid();
-    renderVoiceHistoryTable();
-    renderCharts();
-    renderScannedBills();
-    renderDailyClosing();
-    renderCoach();
-    renderAlerts();
+    try { renderShopInfo(); } catch (e) { console.warn('renderShopInfo error:', e); }
+    try { renderDashboardMetrics(); } catch (e) { console.warn('renderDashboardMetrics error:', e); }
+    try { renderDashboardAlertsBanner(); } catch (e) { console.warn('renderDashboardAlertsBanner error:', e); }
+    try { renderCharts(); } catch (e) { console.warn('renderCharts error:', e); }
+    try { renderSalesTable(); } catch (e) { console.warn('renderSalesTable error:', e); }
+    try { renderExpensesTable(); } catch (e) { console.warn('renderExpensesTable error:', e); }
+    try { renderCustomersGrid(); } catch (e) { console.warn('renderCustomersGrid error:', e); }
+    try { renderVoiceHistoryTable(); } catch (e) { console.warn('renderVoiceHistoryTable error:', e); }
+    try { renderScannedBills(); } catch (e) { console.warn('renderScannedBills error:', e); }
+    try { renderDailyClosing(); } catch (e) { console.warn('renderDailyClosing error:', e); }
+    try { renderCoach(); } catch (e) { console.warn('renderCoach error:', e); }
+    try { renderAlerts(); } catch (e) { console.warn('renderAlerts error:', e); }
   }
 
   function renderShopInfo() {
@@ -544,6 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 1. SMART BILL SCANNER CONTROLLER
   function renderScannedBills() {
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
     const listEl = document.getElementById('sampleReceiptsList');
     const tbody = document.getElementById('scannedBillsTableBody');
     if (!listEl) return;
@@ -636,6 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function simulateScanReceipt(sample, idx) {
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
     drawReceiptOnCanvas(sample.merchantName, sample.items, sample.totalAmount);
     showToast(t.toasts && t.toasts.aiScanning ? t.toasts.aiScanning : 'AI is scanning receipt...');
 
@@ -663,6 +666,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function simulateScanCustomImage(imgData, fileName) {
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
     const canvas = document.getElementById('scannerCanvas');
     if (canvas) {
       const ctx = canvas.getContext('2d');
@@ -881,6 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       renderAll();
     }
+    setTimeout(() => renderCharts(), 120);
 
     const nameEl = document.getElementById('sidebarShopName');
     const ownerEl = document.getElementById('sidebarOwnerName');
@@ -1283,31 +1288,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 6. Responsive Charts Rendering
   function renderCharts() {
-    // 1. Weekly Sales vs Expense
-    const weeklyData = store.getWeeklyTrend();
-    KuralCharts.renderWeeklyTrend('weeklyTrendCanvas', weeklyData);
-    KuralCharts.renderWeeklyTrend('reportsWeeklyCanvas', weeklyData);
+    try {
+      const activeT = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
 
-    // 2. Payment Distribution Donut
-    const paymentData = store.getPaymentModeBreakdown();
-    const paymentColors = { cash: '#06D6A0', upi: '#00B4D8', credit: '#EF476F', card: '#6366F1' };
-    const paymentLabels = { cash: 'Cash', upi: 'UPI/GPay', credit: 'Udhaar', card: 'Card' };
-    KuralCharts.renderDonut('paymentModeCanvas', paymentData, paymentColors, paymentLabels);
+      // 1. Weekly Sales vs Expense
+      const weeklyData = store.getWeeklyTrend();
+      KuralCharts.renderWeeklyTrend('weeklyTrendCanvas', weeklyData);
+      KuralCharts.renderWeeklyTrend('reportsWeeklyCanvas', weeklyData);
 
-    // 3. Expense Categories Donut
-    const t = TRANSLATIONS[currentLang];
-    const expData = store.getExpenseCategoryBreakdown();
-    const expColors = {
-      inventory: '#0B132B', rent: '#EF476F', utilities: '#00B4D8',
-      salary: '#6366F1', tea_snacks: '#FFD166', transport: '#06D6A0',
-      maintenance: '#A855F7', misc: '#94A3B8'
-    };
-    KuralCharts.renderDonut('expenseCategoryCanvas', expData, expColors, t.expenses.categories);
-    KuralCharts.renderDonut('reportsCategoryCanvas', expData, expColors, t.expenses.categories);
+      // 2. Payment Distribution Donut
+      const paymentData = store.getPaymentModeBreakdown();
+      const paymentColors = { cash: '#06D6A0', upi: '#00B4D8', credit: '#EF476F', card: '#6366F1' };
+      const paymentLabels = { cash: 'Cash', upi: 'UPI/GPay', credit: 'Udhaar', card: 'Card' };
+      KuralCharts.renderDonut('paymentModeCanvas', paymentData, paymentColors, paymentLabels);
+
+      // 3. Expense Categories Donut
+      const expData = store.getExpenseCategoryBreakdown();
+      const expColors = {
+        inventory: '#0B132B', rent: '#EF476F', utilities: '#00B4D8',
+        salary: '#6366F1', tea_snacks: '#FFD166', transport: '#06D6A0',
+        maintenance: '#A855F7', misc: '#94A3B8'
+      };
+      const catLabels = activeT?.expenses?.categories || {};
+      KuralCharts.renderDonut('expenseCategoryCanvas', expData, expColors, catLabels);
+      KuralCharts.renderDonut('reportsCategoryCanvas', expData, expColors, catLabels);
+    } catch (e) {
+      console.warn('renderCharts error:', e);
+    }
   }
 
   window.addEventListener('resize', () => {
     renderCharts();
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(() => renderCharts(), 100);
   });
 
   // 7. Voice Interaction & Workflow
@@ -1833,6 +1848,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function renderVoiceHistoryTable() {
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.ta;
     const tbody = document.getElementById('voiceHistoryTableBody');
     if (!tbody) return;
 
