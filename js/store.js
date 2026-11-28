@@ -26,6 +26,13 @@ class KuralStore {
         if (!parsed.customerReminders) parsed.customerReminders = {};
         if (!parsed.alerts) parsed.alerts = [];
         if (!parsed.voiceLogs) parsed.voiceLogs = [];
+        if (!parsed.inventory || parsed.inventory.length === 0) parsed.inventory = this.getDefaultInventory();
+        if (!parsed.menuItems || parsed.menuItems.length === 0) parsed.menuItems = this.getDefaultMenuItems();
+        if (!parsed.wholesaleOrders || parsed.wholesaleOrders.length === 0) parsed.wholesaleOrders = this.getDefaultWholesaleOrders();
+        if (!parsed.serviceOrders || parsed.serviceOrders.length === 0) parsed.serviceOrders = this.getDefaultServiceOrders();
+        if (!parsed.settings.businessCategory) {
+          parsed.settings.businessCategory = (user && user.businessCategory) || 'retail_grocery';
+        }
         return parsed;
       }
     } catch (e) {
@@ -36,13 +43,15 @@ class KuralStore {
       return this.getSeedData();
     }
 
+    const defaultCat = (user && user.businessCategory) || 'retail_grocery';
     return {
       settings: {
         shopName: user.shopName || 'My Business',
         ownerName: user.name || 'Owner',
         phone: user.mobile || '',
         upiId: (user.mobile ? user.mobile + '@upi' : 'pay@upi'),
-        businessType: user.businessType || 'kirana',
+        businessCategory: defaultCat,
+        businessType: defaultCat,
         language: user.language || 'ta',
         voiceSpeed: 1.0,
         voiceFeedback: true
@@ -56,7 +65,11 @@ class KuralStore {
       dailyClosings: [],
       customerReminders: {},
       alerts: [],
-      voiceLogs: []
+      voiceLogs: [],
+      inventory: this.getDefaultInventory(),
+      menuItems: this.getDefaultMenuItems(),
+      wholesaleOrders: this.getDefaultWholesaleOrders(),
+      serviceOrders: this.getDefaultServiceOrders()
     };
   }
 
@@ -85,7 +98,8 @@ class KuralStore {
         ownerName: 'Selvam & Sons',
         phone: '9840123456',
         upiId: 'kuralsync@upi',
-        businessType: 'kirana',
+        businessCategory: 'retail_grocery',
+        businessType: 'retail_grocery',
         language: 'ta',
         voiceSpeed: 1.0,
         voiceFeedback: true
@@ -246,8 +260,66 @@ class KuralStore {
           status: 'ACTIVE',
           detectedAt: getDate(1, 15, 30)
         }
-      ]
+      ],
+      inventory: this.getDefaultInventory(),
+      menuItems: this.getDefaultMenuItems(),
+      wholesaleOrders: this.getDefaultWholesaleOrders(),
+      serviceOrders: this.getDefaultServiceOrders()
     };
+  }
+
+  getDefaultInventory() {
+    return [
+      { id: 'inv-1', name: 'Ponni Boiled Rice 25kg', category: 'grains', stock: 18, unit: 'Bags', minStock: 5, sellingPrice: 1400, purchasePrice: 1220, supplier: 'Salem Rice Mills' },
+      { id: 'inv-2', name: 'Gold Winner Sunflower Oil 1L', category: 'oils', stock: 4, unit: 'Pouches', minStock: 10, sellingPrice: 135, purchasePrice: 118, supplier: 'Aavin Dairy & Wholesale' },
+      { id: 'inv-3', name: 'Toor Dal First Quality 1kg', category: 'pulses', stock: 24, unit: 'Packets', minStock: 8, sellingPrice: 160, purchasePrice: 138, supplier: 'Trichy Grain Agency' },
+      { id: 'inv-4', name: 'White Crystal Sugar 1kg', category: 'sugar', stock: 3, unit: 'Packets', minStock: 12, sellingPrice: 44, purchasePrice: 38, supplier: 'Erode Sugar Traders' },
+      { id: 'inv-5', name: 'Aashirvaad Chakki Atta 5kg', category: 'flour', stock: 15, unit: 'Bags', minStock: 6, sellingPrice: 275, purchasePrice: 240, supplier: 'ITC Consumer Depot' },
+      { id: 'inv-6', name: 'Tata Iodized Salt 1kg', category: 'spices', stock: 32, unit: 'Packets', minStock: 10, sellingPrice: 28, purchasePrice: 22, supplier: 'Tata Salt Agency' }
+    ];
+  }
+
+  getDefaultMenuItems() {
+    return [
+      { id: 'm-1', name: 'Masala Chai / Tea', price: 12, category: 'Beverages', todayCount: 84, revenue: 1008 },
+      { id: 'm-2', name: 'Filter Coffee', price: 15, category: 'Beverages', todayCount: 46, revenue: 690 },
+      { id: 'm-3', name: 'Hot Samosa (2 pcs)', price: 20, category: 'Snacks', todayCount: 38, revenue: 760 },
+      { id: 'm-4', name: 'Fresh Lime Soda / Juice', price: 25, category: 'Juice', todayCount: 22, revenue: 550 },
+      { id: 'm-5', name: 'Bun Butter Jam', price: 30, category: 'Snacks', todayCount: 19, revenue: 570 },
+      { id: 'm-6', name: 'Badam Milk Chilled', price: 35, category: 'Beverages', todayCount: 15, revenue: 525 }
+    ];
+  }
+
+  getDefaultWholesaleOrders() {
+    const today = new Date();
+    const getDate = (daysAgo, hours = 10, mins = 30) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - daysAgo);
+      d.setHours(hours, mins, 0, 0);
+      return d.toISOString();
+    };
+    return [
+      { id: 'wo-101', partyName: 'Trichy Daily Mandi Traders', item: 'Bellary Onion Grade A', qty: 50, unit: 'Bags', rate: 1200, totalAmount: 60000, advance: 25000, balance: 35000, dispatchStatus: 'In Transit', paymentStatus: 'Partial', vehicleNo: 'TN-45-AQ-2910', date: getDate(0, 8, 30) },
+      { id: 'wo-102', partyName: 'Koyambedu Veg Mart', item: 'Bangalore Farm Tomato', qty: 35, unit: 'Crates', rate: 650, totalAmount: 22750, advance: 22750, balance: 0, dispatchStatus: 'Delivered', paymentStatus: 'Paid', vehicleNo: 'TN-02-CD-4182', date: getDate(0, 6, 15) },
+      { id: 'wo-103', partyName: 'Madurai Sree Meenakshi Store', item: 'Kashmir Apples Super', qty: 20, unit: 'Boxes', rate: 1850, totalAmount: 37000, advance: 10000, balance: 27000, dispatchStatus: 'Pending Dispatch', paymentStatus: 'Pending', vehicleNo: 'TN-58-BX-7721', date: getDate(0, 11, 0) },
+      { id: 'wo-104', partyName: 'Salem Grain Merchants', item: 'Ponni Boiled Rice Raw', qty: 40, unit: 'Bags', rate: 1350, totalAmount: 54000, advance: 30000, balance: 24000, dispatchStatus: 'Delivered', paymentStatus: 'Partial', vehicleNo: 'TN-30-EF-9031', date: getDate(1, 14, 0) }
+    ];
+  }
+
+  getDefaultServiceOrders() {
+    const today = new Date();
+    const getDate = (daysAgo, hours = 10, mins = 30) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - daysAgo);
+      d.setHours(hours, mins, 0, 0);
+      return d.toISOString();
+    };
+    return [
+      { id: 'so-201', customerName: 'Lakshmi Narayanan', phone: '9841123456', serviceType: 'Silk Saree Blouse & Aari Work', charge: 1800, advance: 800, balance: 1000, status: 'In Progress', expectedDate: getDate(-2, 18, 0), createdAt: getDate(1, 10, 0) },
+      { id: 'so-202', customerName: 'Karthik Raja', phone: '9790123890', serviceType: 'OnePlus Display Replacement & Battery', charge: 3200, advance: 1500, balance: 1700, status: 'Ready', expectedDate: getDate(0, 16, 0), createdAt: getDate(0, 9, 30) },
+      { id: 'so-203', customerName: 'Sundari Ammal', phone: '9444567812', serviceType: 'Churidar Stitching & Alteration', charge: 650, advance: 300, balance: 350, status: 'Delivered', expectedDate: getDate(0, 12, 0), createdAt: getDate(2, 11, 0) },
+      { id: 'so-204', customerName: 'Muthuvel Pandian', phone: '9884019283', serviceType: 'Honda Activa General Service & Oil', charge: 1450, advance: 500, balance: 950, status: 'Received', expectedDate: getDate(-1, 17, 0), createdAt: getDate(0, 8, 45) }
+    ];
   }
 
   // Reset to seed data
@@ -775,6 +847,260 @@ class KuralStore {
     this.state.settings = { ...this.state.settings, ...newSettings };
     this.persist();
     return this.state.settings;
+  }
+
+  // CATEGORY SWITCHING & PERSONALIZATION
+  setBusinessCategory(category) {
+    if (!['retail_grocery', 'roadside_street', 'market_wholesale', 'service_business'].includes(category)) {
+      category = 'retail_grocery';
+    }
+    this.state.settings.businessCategory = category;
+    this.state.settings.businessType = category;
+    this.persist();
+    return category;
+  }
+
+  getBusinessCategory() {
+    return this.state.settings.businessCategory || 'retail_grocery';
+  }
+
+  // 1. RETAIL & GROCERY METHODS
+  addInventoryItem(itemData) {
+    if (!this.state.inventory) this.state.inventory = [];
+    const item = {
+      id: 'inv-' + Date.now(),
+      name: itemData.name || 'New Item',
+      category: itemData.category || 'general',
+      stock: parseFloat(itemData.stock) || 0,
+      unit: itemData.unit || 'Packets',
+      minStock: parseFloat(itemData.minStock) || 5,
+      sellingPrice: parseFloat(itemData.sellingPrice) || 0,
+      purchasePrice: parseFloat(itemData.purchasePrice) || 0,
+      supplier: itemData.supplier || 'Local Supplier'
+    };
+    this.state.inventory.unshift(item);
+    this.persist();
+    return item;
+  }
+
+  updateInventoryStock(id, newStock) {
+    const item = (this.state.inventory || []).find(i => i.id === id);
+    if (item) {
+      item.stock = parseFloat(newStock) || 0;
+      this.persist();
+      return item;
+    }
+    return null;
+  }
+
+  getLowStockItems() {
+    return (this.state.inventory || []).filter(i => (i.stock || 0) <= (i.minStock || 5));
+  }
+
+  // 2. ROADSIDE & STREET BUSINESS METHODS
+  quickStreetSale(amount, paymentMode = 'cash', itemName = 'Quick Counter Sale') {
+    return this.addSale({
+      amount: parseFloat(amount) || 0,
+      item: itemName,
+      paymentMode: paymentMode,
+      customer: ''
+    });
+  }
+
+  addMenuItem(menuData) {
+    if (!this.state.menuItems) this.state.menuItems = [];
+    const item = {
+      id: 'm-' + Date.now(),
+      name: menuData.name,
+      price: parseFloat(menuData.price) || 0,
+      category: menuData.category || 'Snacks',
+      todayCount: 0,
+      revenue: 0
+    };
+    this.state.menuItems.push(item);
+    this.persist();
+    return item;
+  }
+
+  // 3. MARKET & WHOLESALE METHODS
+  addWholesaleOrder(orderData) {
+    if (!this.state.wholesaleOrders) this.state.wholesaleOrders = [];
+    const qty = parseFloat(orderData.qty) || 0;
+    const rate = parseFloat(orderData.rate) || 0;
+    const totalAmount = parseFloat(orderData.totalAmount) || (qty * rate);
+    const advance = parseFloat(orderData.advance) || 0;
+    const balance = Math.max(0, totalAmount - advance);
+
+    const order = {
+      id: 'wo-' + Date.now().toString().slice(-4),
+      partyName: orderData.partyName || 'Wholesale Buyer',
+      item: orderData.item || 'Goods',
+      qty: qty,
+      unit: orderData.unit || 'Bags',
+      rate: rate,
+      totalAmount: totalAmount,
+      advance: advance,
+      balance: balance,
+      dispatchStatus: orderData.dispatchStatus || 'Pending Dispatch',
+      paymentStatus: balance === 0 ? 'Paid' : (advance > 0 ? 'Partial' : 'Pending'),
+      vehicleNo: orderData.vehicleNo || 'Self Pickup',
+      date: new Date().toISOString()
+    };
+    this.state.wholesaleOrders.unshift(order);
+
+    this.addSale({
+      amount: advance > 0 ? advance : totalAmount,
+      item: `${order.item} (${qty} ${order.unit}) - ${order.partyName}`,
+      paymentMode: advance > 0 ? 'upi' : 'credit',
+      customer: order.partyName
+    });
+
+    this.persist();
+    return order;
+  }
+
+  updateWholesaleDispatchStatus(id, newStatus) {
+    const order = (this.state.wholesaleOrders || []).find(o => o.id === id);
+    if (order) {
+      order.dispatchStatus = newStatus;
+      this.persist();
+      return order;
+    }
+    return null;
+  }
+
+  // 4. SERVICE BUSINESSES METHODS
+  addServiceOrder(orderData) {
+    if (!this.state.serviceOrders) this.state.serviceOrders = [];
+    const charge = parseFloat(orderData.charge) || 0;
+    const advance = parseFloat(orderData.advance) || 0;
+    const balance = Math.max(0, charge - advance);
+
+    const order = {
+      id: 'so-' + Date.now().toString().slice(-4),
+      customerName: orderData.customerName || 'Customer',
+      phone: orderData.phone || '',
+      serviceType: orderData.serviceType || 'Service / Repair',
+      charge: charge,
+      advance: advance,
+      balance: balance,
+      status: orderData.status || 'Received',
+      expectedDate: orderData.expectedDate || new Date(Date.now() + 2 * 86400000).toISOString(),
+      createdAt: new Date().toISOString()
+    };
+    this.state.serviceOrders.unshift(order);
+
+    if (advance > 0) {
+      this.addSale({
+        amount: advance,
+        item: `Advance: ${order.serviceType} (${order.customerName})`,
+        paymentMode: 'cash',
+        customer: order.customerName
+      });
+    }
+
+    this.persist();
+    return order;
+  }
+
+  updateServiceOrderStatus(id, newStatus) {
+    const order = (this.state.serviceOrders || []).find(o => o.id === id);
+    if (order) {
+      order.status = newStatus;
+      this.persist();
+      return order;
+    }
+    return null;
+  }
+
+  recordServicePayment(id, amountPaid) {
+    const order = (this.state.serviceOrders || []).find(o => o.id === id);
+    if (order) {
+      const amt = parseFloat(amountPaid) || 0;
+      order.advance = (order.advance || 0) + amt;
+      order.balance = Math.max(0, (order.charge || 0) - order.advance);
+      if (order.balance === 0) {
+        order.status = 'Delivered';
+      }
+
+      this.addSale({
+        amount: amt,
+        item: `Payment: ${order.serviceType} (${order.customerName})`,
+        paymentMode: 'cash',
+        customer: order.customerName
+      });
+
+      this.persist();
+      return order;
+    }
+    return null;
+  }
+
+  // CATEGORY-SPECIFIC METRICS CALCULATION
+  getCategoryMetrics(category = null) {
+    const cat = category || this.getBusinessCategory();
+    const base = this.getMetrics();
+    const todayStr = new Date().toDateString();
+    const todaySalesList = this.state.sales.filter(s => new Date(s.timestamp).toDateString() === todayStr);
+
+    if (cat === 'roadside_street') {
+      const cashCollected = todaySalesList
+        .filter(s => s.paymentMode === 'cash')
+        .reduce((sum, s) => sum + s.amount, 0);
+      const upiCollections = todaySalesList
+        .filter(s => s.paymentMode === 'upi')
+        .reduce((sum, s) => sum + s.amount, 0);
+
+      return {
+        ...base,
+        cashCollected,
+        upiCollections,
+        topItem: (this.state.menuItems && this.state.menuItems[0]?.name) || 'Chai / Tea',
+        menuCount: (this.state.menuItems || []).length
+      };
+    }
+
+    if (cat === 'market_wholesale') {
+      const bulkOrders = this.state.wholesaleOrders || [];
+      const activeDispatches = bulkOrders.filter(o => o.dispatchStatus === 'In Transit' || o.dispatchStatus === 'Pending Dispatch').length;
+      const supplierDues = 18500;
+      const totalBags = bulkOrders.reduce((sum, o) => sum + (o.unit === 'Bags' ? o.qty : 0), 120);
+
+      return {
+        ...base,
+        wholesaleSales: base.todaySales,
+        bulkOrdersCount: bulkOrders.length,
+        activeDispatches,
+        supplierDues,
+        totalBags
+      };
+    }
+
+    if (cat === 'service_business') {
+      const orders = this.state.serviceOrders || [];
+      const activeOrders = orders.filter(o => o.status === 'Received' || o.status === 'In Progress').length;
+      const completedToday = orders.filter(o => o.status === 'Ready' || o.status === 'Delivered').length;
+      const totalAdvances = orders.reduce((sum, o) => sum + (o.advance || 0), 0);
+      const totalBalances = orders.reduce((sum, o) => sum + (o.balance || 0), 0);
+
+      return {
+        ...base,
+        serviceRevenue: base.todaySales,
+        activeOrders,
+        completedToday,
+        totalAdvances,
+        totalBalances
+      };
+    }
+
+    // Default: retail_grocery
+    const lowStockCount = this.getLowStockItems().length;
+    const totalInventoryCount = (this.state.inventory || []).length;
+    return {
+      ...base,
+      lowStockCount,
+      totalInventoryCount
+    };
   }
 }
 

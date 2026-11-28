@@ -256,48 +256,132 @@
       </div>
     </div>
 
-    <!-- 5. BUSINESS ONBOARDING WIZARD -->
+    <!-- 5. BUSINESS CATEGORY SELECTION CARD (NEW USER ONBOARDING STEP 1) -->
+    <div class="auth-card category-selection-card" id="authCategoryCard" style="display:none;">
+      <div class="auth-card-header">
+        <div class="auth-step-pill">படி 1 / 2: வணிக வகை தேர்வு</div>
+        <h2 class="auth-card-title" data-i18n="auth.categorySelectTitle">உங்கள் வணிக வகையைத் தேர்ந்தெடுக்கவும்</h2>
+        <p class="auth-card-subtitle" data-i18n="auth.categorySelectSubtitle">உங்கள் தொழிலுக்கு உகந்த முகப்புப் பலகை, முக்கியக் குறியீடுகள் மற்றும் குரல் உதவியாளர் அமைக்கப்படும்</p>
+      </div>
+
+      <div class="auth-alert error" id="categoryAlertBox" style="display:none;"></div>
+
+      <div class="category-cards-grid">
+        <!-- Card 1: Retail & Grocery -->
+        <div class="category-choice-card active" data-category="retail_grocery">
+          <div class="category-card-top">
+            <div class="category-icon-badge retail">🏪</div>
+            <div class="category-radio-circle"></div>
+          </div>
+          <h3 class="category-card-title">மளிகை & நுகர்பொருள்</h3>
+          <div class="category-card-en">Retail & Grocery</div>
+          <p class="category-card-desc">கிரானா கடைகள், மளிகை அங்காடிகள், சூப்பர் மார்க்கெட், பொது சில்லறை விற்பனையாளர்கள்</p>
+          <div class="category-features-list">
+            <span>✓ இன்றைய விற்பனை & செலவு</span>
+            <span>✓ வாடிக்கையாளர் கடன் (உதார்)</span>
+            <span>✓ சரக்கு கையிருப்பு & Low-Stock எச்சரிக்கை</span>
+            <span>✓ கொள்முதல் பில் ஸ்கேனர்</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Roadside & Street Business -->
+        <div class="category-choice-card" data-category="roadside_street">
+          <div class="category-card-top">
+            <div class="category-icon-badge street">☕</div>
+            <div class="category-radio-circle"></div>
+          </div>
+          <h3 class="category-card-title">சாலையோர & தெரு வணிகம்</h3>
+          <div class="category-card-en">Roadside & Street Business</div>
+          <p class="category-card-desc">டீ கடைகள், பழச்சாறு கடைகள், உணவு வண்டிகள், தள்ளுவண்டி கடைகள், சிற்றுண்டி நிலையங்கள்</p>
+          <div class="category-features-list">
+            <span>✓ 1-டேப் அதிவேக விற்பனை பதிவு</span>
+            <span>✓ ரொக்கம் vs UPI பிரித்தறியும் வசதி</span>
+            <span>✓ மொபைல் முன்னுரிமை எளிய வடிவமைப்பு</span>
+            <span>✓ தினசரி மெனு & விற்பனை எண்ணிக்கை</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Market & Wholesale -->
+        <div class="category-choice-card" data-category="market_wholesale">
+          <div class="category-card-top">
+            <div class="category-icon-badge wholesale">📦</div>
+            <div class="category-radio-circle"></div>
+          </div>
+          <h3 class="category-card-title">சந்தை & மொத்த வியாபாரம்</h3>
+          <div class="category-card-en">Market & Wholesale</div>
+          <p class="category-card-desc">காய்கறி/பழ கமிஷன் மண்டி, தானிய மொத்த வியாபாரிகள், மொத்த விநியோகஸ்தர்கள்</p>
+          <div class="category-features-list">
+            <span>✓ மொத்த ஆர்டர்கள் & லாரி டிஸ்பாட்ச்</span>
+            <span>✓ மூட்டை, கூடை, பெட்டி, கிலோ அலகுகள்</span>
+            <span>✓ சப்ளையர் பாக்கி & கொள்முதல் கணக்கு</span>
+            <span>✓ சரக்கு சேதாரம் (Wastage) கண்காணிப்பு</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Service Businesses -->
+        <div class="category-choice-card" data-category="service_business">
+          <div class="category-card-top">
+            <div class="category-icon-badge service">🛠️</div>
+            <div class="category-radio-circle"></div>
+          </div>
+          <h3 class="category-card-title">சேவை & பழுதுபார்க்கும் தொழில்</h3>
+          <div class="category-card-en">Service Businesses</div>
+          <p class="category-card-desc">தையல் கலைஞர் (Tailors), பழுதுபார்ப்பகம் (Repair/Mobile), சலூன், மெக்கானிக், எலெக்ட்ரீசியன்</p>
+          <div class="category-features-list">
+            <span>✓ வாடிக்கையாளர் வேலை கார்டுகள் (Job Orders)</span>
+            <span>✓ முன்பணம் (Advance) & மீதி பாக்கி பதிவு</span>
+            <span>✓ வேலை நிலை: பெறப்பட்டது/தயார்/வழங்கப்பட்டது</span>
+            <span>✓ குறித்த நேரத்தில் டெலிவரி கண்காணிப்பு</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="category-btn-row">
+        <button type="button" class="btn-auth-primary" id="btnContinueCategory">
+          வணிக விவரங்களை அமைக்க தொடரவும் →
+        </button>
+      </div>
+    </div>
+
+    <!-- 6. BUSINESS PROFILE ONBOARDING WIZARD (STEP 2) -->
     <div class="auth-card onboarding-card" id="authOnboardingCard" style="display:none;">
       <div class="auth-card-header">
-        <div class="auth-icon-badge">🏪</div>
+        <div class="auth-step-pill">படி 2 / 2: வணிக சுயவிவரம்</div>
         <h2 class="auth-card-title" data-i18n="auth.onboardingTitle">வணிக விவரங்களை அமைப்போம்</h2>
         <p class="auth-card-subtitle" data-i18n="auth.onboardingSubtitle">உங்கள் கடையின் சில முக்கிய விவரங்களை நிரப்பி குரல் வழியே தொடங்குங்கள்</p>
+      </div>
+
+      <!-- Selected Category Preview Banner -->
+      <div class="selected-category-banner" id="onboardCategoryBanner">
+        <div class="sel-cat-icon" id="onboardCatIcon">🏪</div>
+        <div class="sel-cat-info">
+          <div class="sel-cat-label" data-i18n="auth.selectedCategory">தேர்ந்தெடுக்கப்பட்ட வணிக வகை:</div>
+          <div class="sel-cat-name" id="onboardCatName">மளிகை & நுகர்பொருள் (Retail & Grocery)</div>
+        </div>
+        <button type="button" class="btn-change-cat" id="btnChangeSelectedCategory" title="Change Category">மாற்றுக ↺</button>
       </div>
 
       <div class="auth-alert error" id="onboardingAlertBox" style="display:none;"></div>
 
       <form id="formOnboarding" class="auth-form">
+        <input type="hidden" id="onboardSelectedCategory" value="retail_grocery">
+
         <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" data-i18n="auth.shopNameLabel">கடை / வணிகப் பெயர் *</label>
             <input type="text" class="form-input" id="onboardShopName" required placeholder="ஸ்ரீ முருகன் மளிகை கடை">
           </div>
           <div class="form-group">
-            <label class="form-label" data-i18n="auth.categoryLabel">வணிக வகை *</label>
-            <select class="form-select" id="onboardBusinessType">
-              <option value="kirana">மளிகை & நுகர்பொருள் (Kirana & Provisions)</option>
-              <option value="tea_bakery">டீ கடை & பேக்கரி (Tea Stall & Bakery)</option>
-              <option value="textiles">ஜவுளி & ஆடை (Textiles & Garments)</option>
-              <option value="vegetables">காய்கறி & பழங்கள் (Fruits & Vegetables)</option>
-              <option value="hardware">ஹார்டுவேர் & எலெக்ட்ரிக்கல் (Hardware)</option>
-              <option value="restaurant">உணவகம் & சிற்றுண்டி (Restaurant)</option>
-              <option value="general">பொது வணிகக் கடை (General Store)</option>
-            </select>
+            <label class="form-label" data-i18n="auth.ownerNameLabel">உரிமையாளர் பெயர் *</label>
+            <input type="text" class="form-input" id="onboardOwnerName" required placeholder="ரமேஷ் செல்வம்">
           </div>
         </div>
 
         <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label" data-i18n="auth.ownerNameLabel">உரிமையாளர் பெயர் *</label>
-            <input type="text" class="form-input" id="onboardOwnerName" required placeholder="ரமேஷ் செல்வம்">
-          </div>
           <div class="form-group">
             <label class="form-label" data-i18n="auth.locationLabel">நகரம் / பகுதி *</label>
             <input type="text" class="form-input" id="onboardCity" required placeholder="சென்னை / மதுரை / கோவை">
           </div>
-        </div>
-
-        <div class="form-row-2">
           <div class="form-group">
             <label class="form-label" data-i18n="auth.languageLabel">விருப்பமான வட்டார மொழி *</label>
             <select class="form-select" id="onboardLanguage">
@@ -313,10 +397,11 @@
               <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label class="form-label" data-i18n="auth.currencyLabel">நாணயம்</label>
-            <input type="text" class="form-input" value="இந்திய ரூபாய் (₹ INR)" disabled style="background:var(--navy-900); color:var(--teal-400); font-weight:700;">
-          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label" data-i18n="auth.currencyLabel">நாணயம்</label>
+          <input type="text" class="form-input" value="இந்திய ரூபாய் (₹ INR)" disabled style="background:var(--navy-900); color:var(--teal-400); font-weight:700;">
         </div>
 
         <button type="submit" class="btn-auth-primary" id="btnOnboardSubmit" data-i18n="auth.launchBtn">
@@ -450,6 +535,13 @@
       </div>
 
       <div class="header-actions">
+        <!-- Business Category Selector Pill -->
+        <button class="category-selector-pill" id="headerCategoryPill" title="Switch Business Category">
+          <span class="cat-pill-icon" id="headerCatIcon">🏪</span>
+          <span class="cat-pill-label" id="headerCatLabel">மளிகை & நுகர்பொருள்</span>
+          <span class="cat-pill-badge" id="headerCatBadge">Retail</span>
+        </button>
+
         <!-- Language Switcher Pill -->
         <button class="lang-selector-pill" id="openLangModalBtn" title="Change Language">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
@@ -483,6 +575,21 @@
           </button>
         </div>
 
+        <!-- Personalized Category Welcome Banner -->
+        <div class="category-welcome-banner glass-card" id="dashCategoryHero">
+          <div class="cat-banner-content">
+            <div class="cat-banner-badge" id="dashCatBadge">
+              <span class="cat-badge-icon" id="dashCatBadgeIcon">🏪</span>
+              <span class="cat-badge-text" id="dashCatBadgeText">மளிகை & நுகர்பொருள் (Retail & Grocery)</span>
+            </div>
+            <h1 class="cat-banner-title" id="dashWelcomeTitle">வணக்கம், ஸ்ரீ முருகன் மளிகை கடை! 👋</h1>
+            <p class="cat-banner-desc" id="dashWelcomeSubtitle">உங்கள் வணிகத்தின் இன்றைய விற்பனை, கணக்கு மற்றும் முக்கிய செயல்பாடுகள் இங்கே:</p>
+          </div>
+          <button class="btn-switch-category-action" id="dashSwitchCategoryBtn" title="Switch Category">
+            <span>வணிக வகையை மாற்று</span> ↺
+          </button>
+        </div>
+
         <!-- Hero Voice Card -->
         <div class="voice-hero-card">
           <div class="voice-hero-content">
@@ -498,7 +605,7 @@
             
             <!-- Quick Interactive Voice Prompts (Click to test instantly!) -->
             <div class="voice-sample-chips" id="heroVoiceSampleChips">
-              <!-- Dynamically populated per language -->
+              <!-- Dynamically populated per language & category -->
             </div>
           </div>
 
@@ -517,54 +624,28 @@
           </div>
         </div>
 
-        <!-- 4 Metric Cards -->
-        <div class="metrics-grid">
-          <!-- Today's Sales -->
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title" data-i18n="metrics.todaySales">இன்றைய விற்பனை</span>
-              <div class="metric-icon-wrap teal">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              </div>
-            </div>
-            <div class="metric-value" id="dashTodaySales">₹0</div>
-            <div class="metric-footer" id="dashSalesCount">0 விற்பனைகள் இன்று</div>
-          </div>
+        <!-- Category Personalized 4 Metric Cards Container -->
+        <div class="metrics-grid" id="dashMetricsGrid">
+          <!-- Populated dynamically per category by renderDashboardMetrics() -->
+        </div>
 
-          <!-- Today's Expenses -->
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title" data-i18n="metrics.todayExpenses">இன்றைய செலவு</span>
-              <div class="metric-icon-wrap coral">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-              </div>
+        <!-- Category-Specific Quick Actions -->
+        <div class="category-quick-actions-card glass-card" id="dashQuickActionsCard">
+          <div class="cat-section-header">
+            <div>
+              <h3 class="cat-section-title" id="dashQuickActionsTitle">⚡ விரைவு வணிக செயல்பாடுகள் (Quick Actions)</h3>
+              <span class="card-subtitle" id="dashQuickActionsSubtitle">உங்கள் வணிக வகைக்குரிய முக்கிய பதிவுகள்</span>
             </div>
-            <div class="metric-value" id="dashTodayExpenses">₹0</div>
-            <div class="metric-footer" id="dashExpensesCount">0 செலவுகள் இன்று</div>
           </div>
-
-          <!-- Estimated Profit -->
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title" data-i18n="metrics.estimatedProfit">மதிப்பிடப்பட்ட லாபம்</span>
-              <div class="metric-icon-wrap cyan">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-              </div>
-            </div>
-            <div class="metric-value" id="dashEstimatedProfit">₹0</div>
-            <div class="metric-footer" id="dashProfitMargin">விற்பனை - செலவுகள்</div>
+          <div class="quick-actions-grid" id="dashQuickActionsGrid">
+            <!-- Populated dynamically per category -->
           </div>
+        </div>
 
-          <!-- Pending Udhaar -->
-          <div class="metric-card">
-            <div class="metric-header">
-              <span class="metric-title" data-i18n="metrics.pendingUdhaar">வரவேண்டிய கடன் பாக்கி</span>
-              <div class="metric-icon-wrap amber">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              </div>
-            </div>
-            <div class="metric-value" id="dashPendingUdhaar">₹0</div>
-            <div class="metric-footer" id="dashUdhaarCustomers">6 வாடிக்கையாளர்கள்</div>
+        <!-- Category-Specific Dedicated Feature Widget (Live Table / Keypad / Job Tracker) -->
+        <div class="category-widget-card glass-card" id="dashCategoryWidgetCard">
+          <div id="dashCategoryWidgetArea">
+            <!-- Populated dynamically per category: Retail stock / Street quick register / Wholesale dispatches / Service job tracker -->
           </div>
         </div>
 
@@ -1222,15 +1303,32 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" data-i18n="settings.businessType">வணிக வகை</label>
-              <select class="form-select" id="settingBusinessType">
-                <option value="kirana">மளிகை & நவதானிய கடை (Kirana)</option>
-                <option value="tea_stall">டீ கடை & பேக்கரி (Tea Stall)</option>
-                <option value="vegetable">காய்கறி & பழக்கடை (Vegetables)</option>
-                <option value="clothing">ஜவுளி & ஆயத்த ஆடைகள் (Clothing)</option>
-                <option value="hardware">ஹார்டுவேர் & எலக்ட்ரிக்கல் (Hardware)</option>
-                <option value="other">மற்ற உள்ளூர் வணிகம் (Other)</option>
-              </select>
+              <label class="form-label" style="font-weight:800; font-size:1rem; margin-bottom:6px;">வணிக வகை (Business Category)</label>
+              <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">வணிக வகையை மாற்றினால் உங்கள் பழைய விற்பனை, செலவு அல்லது கடன் பதிவுகள் எதுவும் அழியாது.</p>
+              
+              <div class="settings-category-grid">
+                <div class="settings-cat-card active" data-set-cat="retail_grocery">
+                  <div class="scat-badge retail">🏪</div>
+                  <div class="scat-title">மளிகை & நுகர்பொருள்</div>
+                  <div class="scat-sub">Retail & Grocery</div>
+                </div>
+                <div class="settings-cat-card" data-set-cat="roadside_street">
+                  <div class="scat-badge street">☕</div>
+                  <div class="scat-title">சாலையோர & தெரு வணிகம்</div>
+                  <div class="scat-sub">Roadside & Street</div>
+                </div>
+                <div class="settings-cat-card" data-set-cat="market_wholesale">
+                  <div class="scat-badge wholesale">📦</div>
+                  <div class="scat-title">சந்தை & மொத்த வியாபாரம்</div>
+                  <div class="scat-sub">Market & Wholesale</div>
+                </div>
+                <div class="settings-cat-card" data-set-cat="service_business">
+                  <div class="scat-badge service">🛠️</div>
+                  <div class="scat-title">சேவை & பழுதுபார்ப்பு</div>
+                  <div class="scat-sub">Service Businesses</div>
+                </div>
+              </div>
+              <input type="hidden" id="settingBusinessType" value="retail_grocery">
             </div>
 
             <div class="form-group">
@@ -1536,6 +1634,297 @@
           <span id="settleSubmitBtnText">தொகையை வரவு வை</span>
         </button>
         <button type="button" class="action-btn secondary" id="cancelSettleModalBtn" data-i18n="common.close">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: QUICK CATEGORY SWITCHER ================= -->
+<div class="modal-overlay" id="modalSwitchCategory">
+  <div class="modal-dialog" style="max-width:680px;">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title">வணிக வகையை மாற்றவும் (Switch Category)</h3>
+        <span class="card-subtitle">உங்கள் தொழிலுக்குரிய முகப்புப் பலகை மற்றும் பதிவுக் கருவிகளை உடனடியாக மாற்றலாம்</span>
+      </div>
+      <button class="close-btn" id="closeSwitchCatModalBtn">&times;</button>
+    </div>
+
+    <div class="category-cards-grid in-modal">
+      <div class="category-choice-card" data-switch-cat="retail_grocery">
+        <div class="category-card-top">
+          <div class="category-icon-badge retail">🏪</div>
+          <div class="category-radio-circle"></div>
+        </div>
+        <h4 class="category-card-title">மளிகை & நுகர்பொருள்</h4>
+        <div class="category-card-en">Retail & Grocery</div>
+        <div class="category-features-list">
+          <span>✓ சரக்கு கையிருப்பு & பில் ஸ்கேனர்</span>
+        </div>
+      </div>
+
+      <div class="category-choice-card" data-switch-cat="roadside_street">
+        <div class="category-card-top">
+          <div class="category-icon-badge street">☕</div>
+          <div class="category-radio-circle"></div>
+        </div>
+        <h4 class="category-card-title">சாலையோர & தெரு வணிகம்</h4>
+        <div class="category-card-en">Roadside & Street</div>
+        <div class="category-features-list">
+          <span>✓ 1-டேப் அதிவேக விற்பனை & UPI</span>
+        </div>
+      </div>
+
+      <div class="category-choice-card" data-switch-cat="market_wholesale">
+        <div class="category-card-top">
+          <div class="category-icon-badge wholesale">📦</div>
+          <div class="category-radio-circle"></div>
+        </div>
+        <h4 class="category-card-title">சந்தை & மொத்த வியாபாரம்</h4>
+        <div class="category-card-en">Market & Wholesale</div>
+        <div class="category-features-list">
+          <span>✓ மொத்த ஆர்டர்கள் & லாரி டிஸ்பாட்ச்</span>
+        </div>
+      </div>
+
+      <div class="category-choice-card" data-switch-cat="service_business">
+        <div class="category-card-top">
+          <div class="category-icon-badge service">🛠️</div>
+          <div class="category-radio-circle"></div>
+        </div>
+        <h4 class="category-card-title">சேவை & பழுதுபார்ப்பு</h4>
+        <div class="category-card-en">Service Businesses</div>
+        <div class="category-features-list">
+          <span>✓ வேலை கார்டுகள் & முன்பணம் பதிவு</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:24px;">
+      <button type="button" class="action-btn secondary" id="cancelSwitchCatBtn">ரத்து செய்</button>
+      <button type="button" class="action-btn teal" id="btnConfirmSwitchCategory">இந்த வகையைத் தேர்ந்தெடு ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD PRODUCT / INVENTORY (RETAIL) ================= -->
+<div class="modal-overlay" id="modalAddProduct">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">புதிய சரக்கு / பொருள் சேர்த்தல் (Add Product)</h3>
+      <button class="close-btn" id="closeAddProductModalBtn">&times;</button>
+    </div>
+    <form id="formAddProduct">
+      <div class="form-group">
+        <label class="form-label">பொருள் பெயர் *</label>
+        <input type="text" class="form-input" id="prodName" required placeholder="எ.கா: பொன்னி அரிசி 25kg / ரீபைண்ட் ஆயில்">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">வகை (Category)</label>
+          <select class="form-select" id="prodCategory">
+            <option value="grains">தானியங்கள் (Grains & Rice)</option>
+            <option value="oils">எண்ணெய் வகைகள் (Edible Oils)</option>
+            <option value="pulses">பருப்பு வகைகள் (Pulses)</option>
+            <option value="sugar">சர்க்கரை & வெல்லம் (Sugar & Jaggery)</option>
+            <option value="flour">மாவு வகைகள் (Flour & Atta)</option>
+            <option value="spices">மசாலா & மளிகை (Spices & General)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">அலகு (Unit)</label>
+          <select class="form-select" id="prodUnit">
+            <option value="Packets">பாக்கெட்டுகள் (Packets)</option>
+            <option value="Bags">மூட்டைகள் (Bags)</option>
+            <option value="Pouches">பவுச்சுகள் (Pouches)</option>
+            <option value="Kg">கிலோ (Kilograms)</option>
+            <option value="Litres">லிட்டர் (Litres)</option>
+            <option value="Pieces">எண்ணிக்கை (Pieces)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">தற்போதைய இருப்பு (Current Stock) *</label>
+          <input type="number" step="any" class="form-input" id="prodStock" required placeholder="10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">குறைந்தபட்ச இருப்பு எச்சரிக்கை (Min Stock)</label>
+          <input type="number" step="any" class="form-input" id="prodMinStock" value="5">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">விற்பனை விலை (₹) *</label>
+          <input type="number" step="any" class="form-input" id="prodSellingPrice" required placeholder="120">
+        </div>
+        <div class="form-group">
+          <label class="form-label">கொள்முதல் விலை (₹)</label>
+          <input type="number" step="any" class="form-input" id="prodPurchasePrice" placeholder="105">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">விற்பனையாளர் / சப்ளையர் பெயர்</label>
+        <input type="text" class="form-input" id="prodSupplier" placeholder="எ.கா: சேலம் ரைஸ் மில்ஸ்">
+      </div>
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">பொருளை சேமிக்க ✓</button>
+        <button type="button" class="action-btn secondary" id="cancelAddProductBtn">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD WHOLESALE ORDER (WHOLESALE) ================= -->
+<div class="modal-overlay" id="modalAddWholesaleOrder">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">புதிய மொத்த ஆர்டர் பதிவு (Wholesale Bulk Order)</h3>
+      <button class="close-btn" id="closeAddWholesaleModalBtn">&times;</button>
+    </div>
+    <form id="formAddWholesaleOrder">
+      <div class="form-group">
+        <label class="form-label">வியாபாரி / கடை பெயர் (Party / Trader) *</label>
+        <input type="text" class="form-input" id="wsPartyName" required placeholder="எ.கா: திருச்சி டெய்லி மண்டி / அனிதா ஸ்டோர்ஸ்">
+      </div>
+      <div class="form-group">
+        <label class="form-label">சரக்கு விபரம் (Item Name) *</label>
+        <input type="text" class="form-input" id="wsItemName" required placeholder="எ.கா: பெல்லாரி வெங்காயம் / தக்காளி கூடை / ஆப்பிள்">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">அளவு (Quantity) *</label>
+          <input type="number" step="any" class="form-input" id="wsQty" required placeholder="50">
+        </div>
+        <div class="form-group">
+          <label class="form-label">அலகு (Unit) *</label>
+          <select class="form-select" id="wsUnit">
+            <option value="Bags">மூட்டைகள் (Bags / बोरी)</option>
+            <option value="Crates">கூடைகள் (Crates / कैरेट)</option>
+            <option value="Boxes">பெட்டிகள் (Boxes / पेटी)</option>
+            <option value="Kg">கிலோ (Kilograms)</option>
+            <option value="Grams">கிராம் (Grams)</option>
+            <option value="Litres">லிட்டர் (Litres)</option>
+            <option value="Pieces">எண்ணிக்கை (Pieces)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">ஒரு அலகின் மொத்த விலை (Rate ₹) *</label>
+          <input type="number" step="any" class="form-input" id="wsRate" required placeholder="1200">
+        </div>
+        <div class="form-group">
+          <label class="form-label">பெற்ற முன்பணம் (Advance ₹)</label>
+          <input type="number" step="any" class="form-input" id="wsAdvance" placeholder="0">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">லாரி / வண்டி எண் (Vehicle No)</label>
+          <input type="text" class="form-input" id="wsVehicleNo" placeholder="TN-45-AQ-2910">
+        </div>
+        <div class="form-group">
+          <label class="form-label">டிஸ்பாட்ச் நிலை (Dispatch Status)</label>
+          <select class="form-select" id="wsDispatchStatus">
+            <option value="In Transit">வழியில் உள்ளது (In Transit)</option>
+            <option value="Pending Dispatch">அனுப்ப தயாராக உள்ளது (Pending)</option>
+            <option value="Delivered">டெலிவரி செய்யப்பட்டது (Delivered)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">மொத்த ஆர்டரை பதிவு செய் ✓</button>
+        <button type="button" class="action-btn secondary" id="cancelAddWholesaleBtn">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD SERVICE JOB ORDER (SERVICE) ================= -->
+<div class="modal-overlay" id="modalAddServiceOrder">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">வாடிக்கையாளர் வேலை கார்டு (New Service Job)</h3>
+      <button class="close-btn" id="closeAddServiceModalBtn">&times;</button>
+    </div>
+    <form id="formAddServiceOrder">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">வாடிக்கையாளர் பெயர் *</label>
+          <input type="text" class="form-input" id="srvCustomerName" required placeholder="எ.கா: லக்ஷ்மி / கார்த்திக் ராஜா">
+        </div>
+        <div class="form-group">
+          <label class="form-label">கைபேசி எண் *</label>
+          <input type="tel" class="form-input" id="srvPhone" placeholder="9840123456">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">சேவை / பழுதுபார்க்கும் விவரம் *</label>
+        <input type="text" class="form-input" id="srvType" required placeholder="எ.கா: பட்டுப் புடவை பிளவுஸ் ஆரி வேலை / போன் டிஸ்பிளே மாற்றுதல்">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">மொத்த கட்டணம் (₹) *</label>
+          <input type="number" step="any" class="form-input" id="srvCharge" required placeholder="1800">
+        </div>
+        <div class="form-group">
+          <label class="form-label">முன்பணம் (Advance Received ₹)</label>
+          <input type="number" step="any" class="form-input" id="srvAdvance" placeholder="500">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">டெலிவரி தேதி (Expected Date) *</label>
+          <input type="date" class="form-input" id="srvExpectedDate" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">ஆரம்ப நிலை (Initial Status)</label>
+          <select class="form-select" id="srvInitialStatus">
+            <option value="Received">வேலை பெறப்பட்டது (Received)</option>
+            <option value="In Progress">வேலை நடக்கிறது (In Progress)</option>
+            <option value="Ready">டெலிவரிக்கு தயார் (Ready)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">வேலை கார்டை தொடங்கு ✓</button>
+        <button type="button" class="action-btn secondary" id="cancelAddServiceBtn">மூடு</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: ADD MENU ITEM (STREET/ROADSIDE) ================= -->
+<div class="modal-overlay" id="modalAddMenuItem">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">புதிய மெனு உணவு சேர்த்தல் (Add Menu Item)</h3>
+      <button class="close-btn" id="closeAddMenuModalBtn">&times;</button>
+    </div>
+    <form id="formAddMenuItem">
+      <div class="form-group">
+        <label class="form-label">உணவு / பானத்தின் பெயர் *</label>
+        <input type="text" class="form-input" id="menuItemName" required placeholder="எ.கா: மசாலா டீ / சமோசா / லெமன் ஜூஸ்">
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">விற்பனை விலை (₹) *</label>
+          <input type="number" step="any" class="form-input" id="menuItemPrice" required placeholder="15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">பிரிவு (Category)</label>
+          <select class="form-select" id="menuItemCategory">
+            <option value="Beverages">சூடான பானங்கள் (Beverages / Tea / Coffee)</option>
+            <option value="Snacks">சிற்றுண்டி (Snacks / Samosa / Vada)</option>
+            <option value="Juice">குளிர் பானங்கள் & ஜூஸ் (Fresh Juices)</option>
+            <option value="Food">உணவு வகைகள் (Tiffin / Meals)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:20px;">
+        <button type="submit" class="action-btn teal" style="flex:1;">மெனுவில் சேர் ✓</button>
+        <button type="button" class="action-btn secondary" id="cancelAddMenuBtn">மூடு</button>
       </div>
     </form>
   </div>
