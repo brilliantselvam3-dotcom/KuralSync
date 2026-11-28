@@ -114,9 +114,41 @@ document.addEventListener('DOMContentLoaded', () => {
     // Translate all elements with data-i18n
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
-      const val = getNestedTranslation(t, key);
+      const val = getNestedTranslation(t, key) || getNestedTranslation(TRANSLATIONS.en, key);
       if (val && typeof val === 'string') {
-        el.textContent = val;
+        if (el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit')) {
+          el.value = val;
+        } else {
+          el.textContent = val;
+        }
+      }
+    });
+
+    // Translate all placeholders
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      const val = getNestedTranslation(t, key) || getNestedTranslation(TRANSLATIONS.en, key);
+      if (val && typeof val === 'string') {
+        el.placeholder = val;
+      }
+    });
+
+    // Translate all input values with data-i18n-val
+    document.querySelectorAll('[data-i18n-val]').forEach(el => {
+      const key = el.getAttribute('data-i18n-val');
+      const val = getNestedTranslation(t, key) || getNestedTranslation(TRANSLATIONS.en, key);
+      if (val && typeof val === 'string') {
+        el.value = val;
+      }
+    });
+
+    // Translate all elements with data-i18n-title
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      const key = el.getAttribute('data-i18n-title');
+      const val = getNestedTranslation(t, key) || getNestedTranslation(TRANSLATIONS.en, key);
+      if (val && typeof val === 'string') {
+        el.title = val;
+        el.setAttribute('aria-label', val);
       }
     });
 
@@ -265,8 +297,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const expCountEl = document.getElementById('dashExpensesCount');
     const totalUdhaarHeader = document.getElementById('totalUdhaarHeaderSum');
 
-    if (salesCountEl) salesCountEl.textContent = `${m.todaySalesCount} ${t.sales.title.split(' ')[0]}`;
-    if (expCountEl) expCountEl.textContent = `${m.todayExpensesCount} ${t.expenses.title.split(' ')[0]}`;
+    const custCountEl = document.getElementById('dashUdhaarCustomers');
+    if (salesCountEl) {
+      salesCountEl.textContent = (t.ui && t.ui.salesToday ? t.ui.salesToday.replace('{count}', m.todaySalesCount) : `${m.todaySalesCount} sales today`);
+    }
+    if (expCountEl) {
+      expCountEl.textContent = (t.ui && t.ui.expensesToday ? t.ui.expensesToday.replace('{count}', m.todayExpensesCount) : `${m.todayExpensesCount} expenses today`);
+    }
+    if (custCountEl) {
+      custCountEl.textContent = (t.ui && t.ui.customerCount ? t.ui.customerCount.replace('{count}', store.state.customers.length) : `${store.state.customers.length} customers`);
+    }
     if (totalUdhaarHeader) totalUdhaarHeader.textContent = `₹${m.pendingUdhaar.toLocaleString('en-IN')}`;
 
     // Render Recent Table
@@ -418,7 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="cust-header">
             <div>
               <div class="cust-name">${escapeHtml(c.name)}</div>
-              <div class="cust-phone">${c.phone ? '📞 ' + escapeHtml(c.phone) : 'தொலைபேசி எண் இல்லை'}</div>
+              <div class="cust-phone">${c.phone ? '📞 ' + escapeHtml(c.phone) : (t.ui && t.ui.noPhone ? t.ui.noPhone : 'No phone number')}</div>
             </div>
             <span class="badge ${hasDebt ? 'debt' : 'clear'}">
               ${hasDebt ? t.customers.hasDebt : t.customers.noDebt}
@@ -462,11 +502,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!banner) return;
 
     const activeAlerts = (store.state.alerts || []).filter(a => a.status === 'ACTIVE');
+    const t = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
     if (activeAlerts.length > 0) {
       banner.style.display = 'flex';
       const count = activeAlerts.length;
-      document.getElementById('dashAlertTitle').textContent = `கவனிக்கவும்: ${count} அசாதாரண பரிவர்த்தனைகள் கண்டறியப்பட்டுள்ளன`;
-      document.getElementById('dashAlertSubtitle').textContent = activeAlerts[0].description;
+      const titleEl = document.getElementById('dashAlertTitle');
+      const subEl = document.getElementById('dashAlertSubtitle');
+      if (titleEl) {
+        titleEl.textContent = (currentLang === 'ta')
+          ? `கவனிக்கவும்: ${count} அசாதாரண பரிவர்த்தனைகள் கண்டறியப்பட்டுள்ளன`
+          : (currentLang === 'hi')
+          ? `ध्यान दें: ${count} असामान्य लेनदेन पाए गए हैं`
+          : `Attention: ${count} unusual transactions detected`;
+      }
+      if (subEl) {
+        const alt = activeAlerts[0];
+        let desc = alt.description;
+        if (currentLang === 'ta') {
+          if (alt.type === 'UNUSUAL_EXPENSE') desc = `கடை வாடகை ₹${alt.amount.toLocaleString('en-IN')} வழக்கமான தினசரி செலவை விட பல மடங்கு அதிகம்.`;
+          else if (alt.type === 'HIGH_CREDIT_BALANCE') desc = `வாடிக்கையாளர் கடன் பாக்கி ₹${alt.amount.toLocaleString('en-IN')} வரம்பை தாண்டியுள்ளது.`;
+        } else if (currentLang === 'hi') {
+          if (alt.type === 'UNUSUAL_EXPENSE') desc = `दुकान का किराया ₹${alt.amount.toLocaleString('en-IN')} औसत खर्च से अधिक है।`;
+          else if (alt.type === 'HIGH_CREDIT_BALANCE') desc = `उधारी राशि ₹${alt.amount.toLocaleString('en-IN')} सीमा पार कर चुकी है।`;
+        }
+        subEl.textContent = desc;
+      }
       if (badge) {
         badge.style.display = 'inline-block';
         badge.textContent = count;
@@ -498,7 +558,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong style="font-size:0.88rem; color:var(--navy-900);">${sample.title}</strong>
           <span class="badge ${sample.billType === 'purchase' ? 'cash' : 'upi'}">${sample.tag}</span>
         </div>
-        <div style="font-size:0.8rem; color:var(--text-secondary);">${sample.items.length} பொருட்கள் • ₹${sample.totalAmount.toLocaleString('en-IN')}</div>
+        <div style="font-size:0.8rem; color:var(--text-secondary);">${sample.items.length} ${t.ui && t.ui.itemsCount ? t.ui.itemsCount.replace('{count}', sample.items.length) : 'items'} • ₹${sample.totalAmount.toLocaleString('en-IN')}</div>
       `;
       card.addEventListener('click', () => {
         simulateScanReceipt(sample, idx);
@@ -511,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tbody.innerHTML = '';
       const bills = store.state.scannedBills || [];
       if (bills.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">இதுவரை ஸ்கேன் செய்யப்பட்ட பில்கள் இல்லை</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">${t.ui && t.ui.noScannedBills ? t.ui.noScannedBills : 'No scanned bills yet'}</td></tr>`;
       } else {
         bills.forEach(b => {
           const tr = document.createElement('tr');
@@ -577,7 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function simulateScanReceipt(sample, idx) {
     drawReceiptOnCanvas(sample.merchantName, sample.items, sample.totalAmount);
-    showToast('AI பில் ஸ்கேன் செய்யப்படுகிறது...');
+    showToast(t.toasts && t.toasts.aiScanning ? t.toasts.aiScanning : 'AI is scanning receipt...');
 
     setTimeout(() => {
       document.getElementById('scanMerchantName').value = sample.merchantName;
@@ -598,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       activeScannedBillDraft = sample;
-      showToast('விவரங்கள் பிரித்தெடுக்கப்பட்டன! சரிபார்த்து சேமிக்கவும்.');
+      showToast(t.toasts && t.toasts.billScanned ? t.toasts.billScanned : 'Bill details extracted!');
     }, 600);
   }
 
@@ -618,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
       img.src = imgData;
     }
 
-    showToast('படத்திலிருந்து AI தகவல்களைப் படிக்கிறது...');
+    showToast(t.toasts && t.toasts.aiReadingImage ? t.toasts.aiReadingImage : 'AI reading image...');
     setTimeout(() => {
       document.getElementById('scanMerchantName').value = fileName.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ') || 'Local Mart';
       document.getElementById('scanTotalAmount').value = 1850;
@@ -645,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         items: [{ name: 'Uploaded Supplies', qty: 1, price: 1850, total: 1850 }],
         notes: fileName
       };
-      showToast('பில் விவரங்கள் பிரித்தெடுக்கப்பட்டன!');
+      showToast(t.toasts && t.toasts.billScanned ? t.toasts.billScanned : 'Bill details extracted!');
     }, 800);
   }
 
@@ -734,7 +794,7 @@ document.addEventListener('DOMContentLoaded', () => {
       readBtn.dataset.bound = 'true';
       readBtn.addEventListener('click', () => {
         speech.speak(summary.narrative, t.locale, store.state.settings.voiceSpeed);
-        showToast('குரலில் கணக்கு சுருக்கம் வாசிக்கப்படுகிறது...');
+        showToast(t.toasts && t.toasts.readingSummary ? t.toasts.readingSummary : 'Reading summary aloud...');
       });
     }
 
@@ -751,7 +811,7 @@ document.addEventListener('DOMContentLoaded', () => {
       saveCloseBtn.dataset.bound = 'true';
       saveCloseBtn.addEventListener('click', () => {
         store.saveDailyClosing(summary);
-        showToast('இன்றைய கணக்கு முடிவு வெற்றிகரமாகப் பதிவு செய்யப்பட்டது!');
+        showToast(t.toasts && t.toasts.closingRecorded ? t.toasts.closingRecorded : 'Daily closing recorded successfully!');
         renderDailyClosing();
       });
     }
@@ -762,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tbody.innerHTML = '';
       const list = store.state.dailyClosings || [];
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">முந்தைய கணக்கு முடிவு பதிவுகள் எதுவும் இல்லை</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">${t.ui && t.ui.noPreviousClosings ? t.ui.noPreviousClosings : 'No previous closing records'}</td></tr>`;
       } else {
         list.forEach(c => {
           const tr = document.createElement('tr');
@@ -871,7 +931,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const passEl = document.getElementById('loginPassword');
       if (idEl) idEl.value = 'demo@kuralsync.in';
       if (passEl) passEl.value = 'Kural@123';
-      showToast('மாதிரி கணக்கு விவரங்கள் நிரப்பப்பட்டன! (Click Sign In)');
+      showToast(t().toasts && t().toasts.demoFilled ? t().toasts.demoFilled : (TRANSLATIONS[currentLang]?.toasts?.demoFilled || 'Demo credentials filled in!'));
     });
 
     document.querySelectorAll('.btn-toggle-password').forEach(btn => {
@@ -915,7 +975,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const res = await auth.login(identifier, password, rememberMe);
       if (res.success) {
-        showToast('வெற்றிகரமாக உள்நுழைந்தீர்கள்! வருக KuralSync-க்கு.');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.loggedIn || 'Signed in successfully!');
         checkAuthState();
       } else {
         const errMsg = t().errors.invalidCredentials;
@@ -983,7 +1043,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const res = await auth.verifyOtpAndCreateUser(otp);
       if (res.success) {
-        showToast('கைபேசி சரிபார்ப்பு முடிந்தது! வணிகத்தை அமைப்போம்.');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.otpVerified || 'Mobile verified successfully!');
         checkAuthState();
       } else {
         showAuthAlert('otpAlertBox', t().errors.invalidOtp);
@@ -1025,7 +1085,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const res = await auth.resetPassword(otp, newPass);
       if (res.success) {
-        showToast('கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது! உள்நுழையவும்.');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.passwordReset || 'Password updated successfully!');
         showAuthCard('authLoginCard');
       } else {
         const errMsg = res.error === 'INVALID_OTP' ? t().errors.invalidOtp : t().errors.passwordTooShort;
@@ -1043,7 +1103,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const res = await auth.completeOnboarding({ shopName, businessType, ownerName, language, city });
       if (res.success) {
-        showToast('வணிகக் கணக்கு அமைக்கப்பட்டது! வரவேற்போம் KuralSync.');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.signupComplete || 'Business profile setup complete!');
         checkAuthState();
       } else {
         showAuthAlert('onboardingAlertBox', 'Please fill all required fields');
@@ -1051,9 +1111,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('sidebarLogoutBtn')?.addEventListener('click', () => {
-      if (confirm('நிச்சயமாக வெளியேற விரும்புகிறீர்களா? (Logout)')) {
+      const confirmMsg = TRANSLATIONS[currentLang]?.toasts?.logoutConfirm || 'Are you sure you want to log out?';
+      if (confirm(confirmMsg)) {
         auth.logout();
-        showToast('வெற்றிகரமாக வெளியேறிவிட்டீர்கள்.');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.loggedOut || 'Logged out successfully.');
         checkAuthState();
       }
     });
@@ -1178,7 +1239,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="background:#FFFFFF; border:1px solid var(--border-card); border-radius:var(--radius-lg); padding:40px; text-align:center;">
           <div style="width:54px; height:54px; border-radius:50%; background:var(--teal-100); color:var(--teal-600); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:1.6rem;">✓</div>
           <h3 style="font-size:1.2rem; font-weight:800; color:var(--navy-900); margin-bottom:6px;">${t.alerts.noAlerts}</h3>
-          <p style="font-size:0.85rem; color:var(--text-muted);">எந்தவொரு இரட்டை பதிவோ அல்லது அசாதாரண செலவோ இல்லை.</p>
+          <p style="font-size:0.85rem; color:var(--text-muted);">${t.ui && t.ui.noDuplicateAlerts ? t.ui.noDuplicateAlerts : 'No duplicate records or unusual expenses detected.'}</p>
         </div>
       `;
       return;
@@ -1195,7 +1256,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <strong style="font-size:1.1rem; color:var(--navy-900); display:block; margin-bottom:4px;">${alt.title}</strong>
           <p style="font-size:0.92rem; color:var(--text-secondary); line-height:1.5;">${alt.description}</p>
-          <div style="font-size:0.8rem; color:var(--coral-500); font-weight:700; margin-top:6px;">* ${t.alerts.whyFlagged} தானியங்கி நிதி பாதுகாப்பு நெறிமுறையால் சரிபார்ப்பிற்கு பரிந்துரைக்கப்பட்டது.</div>
+          <div style="font-size:0.8rem; color:var(--coral-500); font-weight:700; margin-top:6px;">* ${t.alerts.whyFlagged} ${currentLang === 'ta' ? 'தானியங்கி நிதி பாதுகாப்பு நெறிமுறையால் சரிபார்ப்பிற்கு பரிந்துரைக்கப்பட்டது.' : 'flagged by automated financial safety protocol.'}</div>
         </div>
         <div style="display:flex; gap:8px; flex-shrink:0;">
           <button class="action-btn secondary" style="font-size:0.8rem; font-weight:700; padding:6px 12px;" onclick="window.kuralApp.dismissAlert('${alt.id}')">
@@ -1213,7 +1274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (refreshBtn && !refreshBtn.dataset.bound) {
       refreshBtn.dataset.bound = 'true';
       refreshBtn.addEventListener('click', () => {
-        showToast('கணக்குகள் மீண்டும் ஆய்வு செய்யப்படுகின்றன...');
+        showToast(t.toasts && t.toasts.rechecking ? t.toasts.rechecking : 'Re-analyzing transactions...');
         renderAlerts();
         renderDashboardAlertsBanner();
       });
@@ -1428,29 +1489,44 @@ document.addEventListener('DOMContentLoaded', () => {
         paymentMode: entities.paymentMode,
         customer: entities.customer || ''
       });
-      spokenResponse = t.voice.responses.saleRecorded(entities.amount, entities.item);
+      spokenResponse = (currentLang === 'ta')
+        ? `₹${entities.amount} விற்பனை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.`
+        : (currentLang === 'hi')
+        ? `₹${entities.amount} की बिक्री सफलतापूर्वक दर्ज हुई।`
+        : `Sale of ₹${entities.amount} recorded successfully.`;
     } else if (intent === 'ADD_EXPENSE') {
       store.addExpense({
         amount: entities.amount,
         category: entities.category,
         notes: entities.item
       });
-      spokenResponse = t.voice.responses.expenseRecorded(entities.amount, entities.item);
+      spokenResponse = (currentLang === 'ta')
+        ? `₹${entities.amount} செலவு பதிவு செய்யப்பட்டது.`
+        : (currentLang === 'hi')
+        ? `₹${entities.amount} का खर्च दर्ज हुआ।`
+        : `Expense of ₹${entities.amount} recorded successfully.`;
     } else if (intent === 'ADD_UDHAAR_CREDIT') {
       const custName = entities.customer || 'Customer';
       store.adjustCustomerBalanceByName(custName, entities.amount);
-      // Also record as a credit sale
       store.addSale({
         amount: entities.amount,
-        item: `Udhaar - ${entities.item || 'Items'}`,
+        item: `Credit - ${entities.item || 'Items'}`,
         paymentMode: 'credit',
         customer: custName
       });
-      spokenResponse = t.voice.responses.creditGiven(custName, entities.amount);
+      spokenResponse = (currentLang === 'ta')
+        ? `${custName} கணக்கில் ₹${entities.amount} கடன் பற்று வைக்கப்பட்டது.`
+        : (currentLang === 'hi')
+        ? `${custName} के खाते में ₹${entities.amount} उधार दर्ज हुआ।`
+        : `Added ₹${entities.amount} credit to ${custName}'s account.`;
     } else if (intent === 'RECEIVE_PAYMENT') {
       const custName = entities.customer || 'Customer';
       store.adjustCustomerBalanceByName(custName, -entities.amount);
-      spokenResponse = t.voice.responses.paymentReceived(custName, entities.amount);
+      spokenResponse = (currentLang === 'ta')
+        ? `${custName} அவர்களிடமிருந்து ₹${entities.amount} வரவு வைக்கப்பட்டது.`
+        : (currentLang === 'hi')
+        ? `${custName} से ₹${entities.amount} भुगतान प्राप्त हुआ।`
+        : `Recorded ₹${entities.amount} payment received from ${custName}.`;
     }
 
     // Log to Voice History
@@ -1576,7 +1652,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('addSaleModal')?.classList.remove('active');
     document.getElementById('addSaleForm').reset();
     renderAll();
-    showToast(`₹${amount} விற்பனை சேர்க்கப்பட்டது`);
+    showToast(TRANSLATIONS[currentLang]?.toasts?.saleAdded ? TRANSLATIONS[currentLang].toasts.saleAdded.replace('{amount}', amount) : `₹${amount} sale recorded`);
   });
 
   // Add Expense Modal
@@ -1602,7 +1678,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('addExpenseModal')?.classList.remove('active');
     document.getElementById('addExpenseForm').reset();
     renderAll();
-    showToast(`₹${amount} செலவு சேர்க்கப்பட்டது`);
+    showToast(TRANSLATIONS[currentLang]?.toasts?.expenseAdded ? TRANSLATIONS[currentLang].toasts.expenseAdded.replace('{amount}', amount) : `₹${amount} expense recorded`);
   });
 
   // Add Customer Modal
@@ -1628,7 +1704,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('addCustomerModal')?.classList.remove('active');
     document.getElementById('addCustomerForm').reset();
     renderAll();
-    showToast(`வாடிக்கையாளர் ${name} சேர்க்கப்பட்டார்`);
+    showToast(TRANSLATIONS[currentLang]?.toasts?.customerAdded ? TRANSLATIONS[currentLang].toasts.customerAdded.replace('{name}', name) : `Customer ${name} added`);
   });
 
   // Settle / Adjust Udhaar Modal
@@ -1652,7 +1728,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('settleUdhaarModal')?.classList.remove('active');
     document.getElementById('settleUdhaarForm').reset();
     renderAll();
-    showToast(`${cust ? cust.name : ''} கணக்கு புதுப்பிக்கப்பட்டது`);
+    showToast(TRANSLATIONS[currentLang]?.toasts?.customerUpdated ? TRANSLATIONS[currentLang].toasts.customerUpdated.replace('{name}', cust ? cust.name : '') : `Account updated for ${cust ? cust.name : ''}`);
   });
 
   // Sales Search & Filter Pill Buttons
@@ -1676,7 +1752,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = '';
     const logs = store.state.voiceLogs || [];
     if (logs.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">குரல் பதிவுகள் எதுவும் இல்லை</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">${t.ui && t.ui.noVoiceLogs ? t.ui.noVoiceLogs : 'No voice logs yet'}</td></tr>`;
       return;
     }
 
@@ -1724,7 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       renderAll();
     }
-    showToast('அமைப்புகள் வெற்றிகரமாக சேமிக்கப்பட்டன!');
+    showToast(TRANSLATIONS[currentLang]?.toasts?.settingsSaved || 'Settings saved successfully!');
   });
 
   // Voice Speed Slider label update
@@ -1740,7 +1816,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (confirm(t.common.confirmDelete)) {
       store.reset();
       renderAll();
-      showToast('மாதிரி தரவுகள் மீட்டமைக்கப்பட்டன!');
+      showToast(TRANSLATIONS[currentLang]?.toasts?.dataReset || 'Sample data reset to default!');
     }
   });
 
@@ -1784,7 +1860,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (confirm(t.common.confirmDelete)) {
         store.deleteSale(id);
         renderAll();
-        showToast('விற்பனை பதிவு நீக்கப்பட்டது');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.saleDeleted || 'Sale record deleted');
       }
     },
     deleteExpense: (id) => {
@@ -1792,7 +1868,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (confirm(t.common.confirmDelete)) {
         store.deleteExpense(id);
         renderAll();
-        showToast('செலவு பதிவு நீக்கப்பட்டது');
+        showToast(TRANSLATIONS[currentLang]?.toasts?.expenseDeleted || 'Expense record deleted');
       }
     },
     openSettleModal: (customerId, actionType) => {
@@ -1811,12 +1887,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (actionType === 'GIVE') {
         if (titleEl) titleEl.textContent = `${t.customers.giveCredit} - ${cust.name}`;
-        if (labelEl) labelEl.textContent = 'வழங்கும் கடன் தொகை (₹) *';
-        if (btnEl) btnEl.textContent = 'கடனை கணக்கில் ஏற்று';
+        if (labelEl) labelEl.textContent = t.ui && t.ui.settleCreditLabel ? t.ui.settleCreditLabel : 'Credit Amount to Give (₹) *';
+        if (btnEl) btnEl.textContent = t.ui && t.ui.settleAddCreditBtn ? t.ui.settleAddCreditBtn : 'Add Credit to Account';
       } else {
         if (titleEl) titleEl.textContent = `${t.customers.receivePayment} - ${cust.name}`;
-        if (labelEl) labelEl.textContent = 'வசூலிக்கும் தொகை (₹) *';
-        if (btnEl) btnEl.textContent = 'தொகையை வரவு வை';
+        if (labelEl) labelEl.textContent = t.ui && t.ui.settlePaymentLabel ? t.ui.settlePaymentLabel : 'Received Payment Amount (₹) *';
+        if (btnEl) btnEl.textContent = t.ui && t.ui.settleReceivePaymentBtn ? t.ui.settleReceivePaymentBtn : 'Record Received Payment';
       }
 
       document.getElementById('settleUdhaarModal')?.classList.add('active');
@@ -1826,7 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!cust || !cust.phone) return;
       const t = TRANSLATIONS[currentLang];
       const shopName = store.state.settings.shopName;
-      const msg = t.customers.reminderMsg(cust.name, (cust.balance || 0).toLocaleString('en-IN'), shopName);
+      const msg = advanced.generateReminderMessage(cust, 'polite', currentLang);
 
       // Clean phone number (add 91 if 10 digits)
       let phone = cust.phone.replace(/\D/g, '');
@@ -1834,18 +1910,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank');
-      showToast(`வாட்ஸ்அப் நினைவூட்டல் அனுப்பப்பட்டது`);
+      showToast(TRANSLATIONS[currentLang]?.toasts?.whatsappSent || 'WhatsApp reminder sent!');
     },
 
     confirmAlert: (alertId) => {
       store.confirmAlert(alertId);
-      showToast('பரிவர்த்தனை சரிபார்க்கப்பட்டு ஏற்றுக்கொள்ளப்பட்டது ✓');
+      showToast(TRANSLATIONS[currentLang]?.toasts?.alertConfirmed || 'Transaction verified and approved ✓');
       renderAlerts();
       renderDashboardAlertsBanner();
     },
     dismissAlert: (alertId) => {
       store.dismissAlert(alertId);
-      showToast('எச்சரிக்கை நிராகரிக்கப்பட்டது');
+      showToast(TRANSLATIONS[currentLang]?.toasts?.alertDismissed || 'Alert dismissed');
       renderAlerts();
       renderDashboardAlertsBanner();
     }
